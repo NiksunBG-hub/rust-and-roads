@@ -31,6 +31,7 @@ function start() {
   label();
   if (meta.justLoaded) { delete meta.justLoaded; writeMeta(); setTimeout(() => RR.toast('☁️ Зареден е записът от профила'), 1200); }
   if (meta.uid) sdk().catch(() => label('⚠️ Няма връзка с профила'));
+  else if (!meta.invited && !RR.isNew()) setTimeout(() => later(() => { if (user || meta.uid || meta.invited) return; meta.invited = 1; writeMeta(); showLogin(true); }), 2500);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && user) sync(); });
   setInterval(() => { if (!document.hidden && user && !RR.busy()) sync(); }, 90000);
 
@@ -119,15 +120,18 @@ function start() {
   function later(fn) { clearInterval(waiting); waiting = setInterval(() => { if (!RR.busy() && !RR.modalOpen()) { clearInterval(waiting); fn(); } }, 1500); }
 
   // ---------- прозорци ----------
-  function showLogin() {
+  function showLogin(invite) {
     const inApp = RR.inApp();
-    const m = RR.modal(`<div style="font-size:36px">🔑</div><div class="mtitle">Влез в профила си</div>
-      <p class="muted">Така прогресът се пази и можеш да играеш от телефона и компютъра с един и същ запис.</p>
+    let o = {}; try { o = JSON.parse(RR.data()); } catch (e) {}
+    const intro = invite
+      ? `<div class="mtitle">Запази прогреса си</div><p class="muted">Ново: влез с Google и прогресът ти (<b style="color:#eee8d8">ниво ${RR.level(o)}, ${o.jobs || 0} доставки</b>) ще се прехвърли в профила. После играеш от телефона и компютъра с един и същ запис и нищо не се губи.</p>`
+      : `<div class="mtitle">Влез в профила си</div><p class="muted">Така прогресът се пази и можеш да играеш от телефона и компютъра с един и същ запис.</p>`;
+    const m = RR.modal(`<div style="font-size:36px">${invite ? '☁️' : '🔑'}</div>${intro}
       <button class="primary" data-c="google">Вход с Google</button>
       ${FACEBOOK ? '<button data-c="facebook">Вход с Facebook</button>' : ''}
       <p class="muted" id="haccnote" style="min-height:18px;color:#e5c28a">${inApp ? 'Играта е отворена през приложение (напр. Messenger). Входът с Google не работи тук: натисни ⋯ горе вдясно → „Отвори в браузър“.' : ''}</p>
       <p class="muted" style="font-size:12px">Пазим само прогреса в играта и името ти. <a href="privacy.html" target="_blank" style="color:#d5b17b">Поверителност</a></p>
-      <button data-a="mclose">Затвори</button>`);
+      <button data-a="mclose">${invite ? 'По-късно (бутонът „🔑 Вход“ е долу)' : 'Затвори'}</button>`);
     const note = t => { const n = m.querySelector('#haccnote'); if (n) n.textContent = t; };
     sdk().catch(() => note('Няма връзка. Провери интернета и опитай пак.'));
     m.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
@@ -137,7 +141,7 @@ function start() {
         const P = b.dataset.c === 'google' ? f.auth.GoogleAuthProvider : f.auth.FacebookAuthProvider;
         const p = new P(); if (b.dataset.c === 'google') p.setCustomParameters({ prompt: 'select_account' });
         await f.auth.signInWithPopup(f.A, p);
-        RR.close(); RR.toast('✓ Влезе в профила си');
+        RR.close(); RR.toast(RR.isNew() ? '✓ Влезе в профила си' : '✓ Влезе! Прогресът ти се пази в профила');
       } catch (e) { note(errText(e)); }
     });
   }
