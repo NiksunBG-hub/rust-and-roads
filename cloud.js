@@ -27,7 +27,7 @@ function start() {
 
   btn.hidden = false;
   btn.onclick = () => { if (!RR.busy()) (user ? showAccount() : showLogin()); };
-  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 3000); } } };
+  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 3000); } }, board: () => showBoard('week') };
   label();
   if (meta.justLoaded) { delete meta.justLoaded; writeMeta(); setTimeout(() => RR.toast('☁️ Зареден е записът от профила'), 1200); }
   if (meta.uid) sdk().catch(() => label('⚠️ Няма връзка с профила'));
@@ -65,7 +65,9 @@ function start() {
       const f = await sdk(), snap = await f.fs.getDoc(ref(f));
       const cloud = snap.exists() ? snap.data() : null, local = RR.data(), ls = sig(local), first = meta.uid !== user.uid;
       if (!cloud || typeof cloud.data !== 'string') { await upload(f, local, null); if (first) RR.toast('✓ Профилът е създаден. Влез и от другото устройство.'); return; }
+      if (cloud.nick && !meta.nick) { meta.nick = cloud.nick; writeMeta(); }
       const cs = sig(cloud.data);
+      if (first && meta.lastUid && meta.lastUid !== user.uid) { meta.nick = cloud.nick || ''; }
       if (first) { // първо влизане на това устройство
         if (cs === ls) link(cloud, ls);
         else if (RR.isNew()) applyCloud(cloud);
@@ -86,17 +88,19 @@ function start() {
     let o = {}; try { o = JSON.parse(data); } catch (e) {}
     const updated = Date.now(), doc = { data, updated, v: RR.VERSION, level: RR.level(o), jobs: o.jobs || 0, cash: Math.round(o.cash || 0), name: user.displayName || '' };
     if (backup) doc.backup = backup;
+    if (meta.nick) doc.nick = meta.nick;
     await f.fs.setDoc(ref(f), doc, { merge: true });
-    meta.uid = user.uid; meta.syncedAt = updated; meta.sig = sig(data); writeMeta(); label();
+    pushBoard(f).catch(() => {});
+    meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = updated; meta.sig = sig(data); writeMeta(); label();
   }
-  function link(cloud, s) { meta.uid = user.uid; meta.syncedAt = cloud.updated; meta.sig = s; writeMeta(); label(); }
+  function link(cloud, s) { meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = s; writeMeta(); label(); }
 
   function applyCloud(cloud) {
     if (RR.busy() || RR.modalOpen()) { later(() => applyCloud(cloud)); return; }
     try { localStorage.setItem(RR.key + '_backup', RR.data()); } catch (e) {}
     window.RRhold = true; // играта да не пише стария запис върху новия
     try { localStorage.setItem(RR.key, cloud.data); } catch (e) { window.RRhold = false; return; }
-    meta.uid = user.uid; meta.syncedAt = cloud.updated; meta.sig = sig(cloud.data); meta.justLoaded = 1; writeMeta();
+    meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = sig(cloud.data); meta.justLoaded = 1; writeMeta();
     location.reload();
   }
 
@@ -159,6 +163,70 @@ function start() {
     m.querySelector('[data-c="out"]').onclick = async () => {
       try { const f = await sdk(); await f.auth.signOut(f.A); } catch (e) {}
       user = null; meta.uid = null; writeMeta(); label(); RR.close(); RR.toast('Излезе от профила. Прогресът остава и на това устройство.');
+    };
+  }
+
+  // ---------- класация ----------
+  const curWeek = () => Math.floor((Date.now() + 3 * 86400000) / 604800000);
+  async function pushBoard(f) {
+    if (!user || !meta.nick) return;
+    const s = RR.stats(), w = curWeek(), d = { nick: meta.nick, xp: s.xp, level: s.level, jobs: s.jobs, stars: s.stars, combo: s.combo, wk: w, updated: Date.now() };
+    d['w' + w] = s.week === w ? s.weekJobs : 0;
+    await f.fs.setDoc(f.fs.doc(f.db, 'leaderboard', user.uid), d);
+  }
+  async function showBoard(mode) {
+    const field = mode === 'week' ? 'w' + curWeek() : 'xp';
+    const m = RR.modal(`<div style="font-size:34px">🥇</div><div class="mtitle">Класация</div>
+      <div style="display:flex;gap:6px"><button data-c="week" ${mode === 'week' ? 'class="primary"' : ''}>Тази седмица</button><button data-c="all" ${mode === 'all' ? 'class="primary"' : ''}>За всички времена</button></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 4px">${mode === 'week' ? 'Кой е направил най-много доставки от понеделник насам.' : 'Кой е с най-високо ниво.'}</p>
+      <div id="hlb" style="text-align:left;font-size:14px;min-height:120px"><p class="muted" style="text-align:center">Зарежда…</p></div>
+      <div id="hlbme"></div>
+      <button data-a="mclose">Затвори</button>`);
+    m.querySelector('[data-c="week"]').onclick = () => showBoard('week');
+    m.querySelector('[data-c="all"]').onclick = () => showBoard('all');
+    const box = m.querySelector('#hlb'), me = m.querySelector('#hlbme');
+    const foot = () => {
+      if (!user) { me.innerHTML = `<p class="muted" style="margin-top:10px">Влез с Google, за да влезеш в класацията.</p><button class="primary" data-c="login">🔑 Вход</button>`; me.querySelector('[data-c="login"]').onclick = () => showLogin(); }
+      else if (!meta.nick) { me.innerHTML = `<p class="muted" style="margin-top:10px">Още не си в класацията.</p><button class="primary" data-c="join">✏️ Включи се</button>`; me.querySelector('[data-c="join"]').onclick = () => askNick(mode); }
+      else { me.innerHTML += `<button data-c="nick" style="margin-top:6px">✏️ Смени името (${esc(meta.nick)})</button>`; me.querySelector('[data-c="nick"]').onclick = () => askNick(mode); }
+    };
+    try {
+      const f = await sdk();
+      if (user && meta.nick) await pushBoard(f).catch(() => {});
+      const col = f.fs.collection(f.db, 'leaderboard');
+      const snap = await f.fs.getDocs(f.fs.query(col, f.fs.orderBy(field, 'desc'), f.fs.limit(30)));
+      if (!document.body.contains(box)) return;
+      const rows = []; let mine = null, i = 0;
+      snap.docs.forEach(d => { const v = d.data(); if (mode === 'week' && !(v[field] > 0)) return; i++; if (user && d.id === user.uid) mine = i;
+        const val = mode === 'week' ? `${v[field]} доставки` : `ниво ${v.level || 1} · ${v.jobs || 0} доставки`;
+        rows.push(`<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;${user && d.id === user.uid ? 'background:#3a4a31;font-weight:800' : i % 2 ? 'background:#ffffff08' : ''}"><span>${i <= 3 ? ['🥇', '🥈', '🥉'][i - 1] : i + '.'} ${esc(String(v.nick || 'Играч').slice(0, 16))}</span><span class="muted" style="white-space:nowrap">${val}</span></div>`); });
+      box.innerHTML = rows.length ? rows.join('') : `<p class="muted" style="text-align:center">${mode === 'week' ? 'Тази седмица още няма доставки. Бъди първи!' : 'Още няма играчи. Бъди първи!'}</p>`;
+      me.innerHTML = '';
+      if (user && meta.nick && !mine) {
+        const s = RR.stats(), my = mode === 'week' ? (s.week === curWeek() ? s.weekJobs : 0) : s.xp;
+        if (mode === 'week' && !my) me.innerHTML = `<p class="muted" style="margin-top:8px">Направи доставка тази седмица, за да се появиш.</p>`;
+        else { let place = ''; try { const c = await f.fs.getCount(f.fs.query(col, f.fs.where(field, '>', my))); place = '№' + (c.data().count + 1); } catch (e) {} me.innerHTML = `<p style="margin-top:8px">Ти: <b>${place || 'извън първите 30'}</b></p>`; }
+      }
+      foot();
+    } catch (e) {
+      if (!document.body.contains(box)) return;
+      box.innerHTML = `<p class="muted" style="text-align:center">Класацията не се зареди. Провери интернета и опитай пак.</p>`; foot();
+    }
+  }
+  function askNick(mode) {
+    const first = (meta.nick || (user && user.displayName) || '').split(' ')[0].slice(0, 16);
+    const m = RR.modal(`<div style="font-size:34px">✏️</div><div class="mtitle">Име в класацията</div>
+      <p class="muted">Това име ще виждат другите играчи. Може да е прякор.</p>
+      <input id="hnick" maxlength="16" value="${esc(first)}" style="width:100%;font:16px system-ui,sans-serif;border-radius:8px;border:1px solid #52634f;background:#111a16;color:#eee8d8;padding:10px;text-align:center">
+      <p class="muted" id="hnicknote" style="min-height:18px;color:#e5c28a"></p>
+      <button class="primary" data-c="ok">Запази</button><button data-c="back">Назад</button>`);
+    m.querySelector('[data-c="back"]').onclick = () => showBoard(mode);
+    m.querySelector('[data-c="ok"]').onclick = async () => {
+      const v = m.querySelector('#hnick').value.replace(/[<>"&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16), note = m.querySelector('#hnicknote');
+      if (v.length < 2) { note.textContent = 'Поне 2 букви 🙂'; return; }
+      meta.nick = v; writeMeta(); note.textContent = 'Записване…';
+      try { const f = await sdk(); await pushBoard(f); await f.fs.setDoc(ref(f), { nick: meta.nick }, { merge: true }); showBoard(mode); }
+      catch (e) { note.textContent = 'Не стана. Провери интернета и опитай пак.'; }
     };
   }
 
