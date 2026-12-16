@@ -2,7 +2,16 @@
 // Записът на устройството (localStorage) остава както си е; облакът е копие.
 // Докато FIREBASE_CONFIG е null, бутонът за вход не се показва и нищо не се променя.
 
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyAGis1-X0WerFAQ44JVgBbNO8jq6AN5QL8',
+  authDomain: 'rust-and-roads-2f20c.firebaseapp.com',
+  projectId: 'rust-and-roads-2f20c',
+  storageBucket: 'rust-and-roads-2f20c.firebasestorage.app',
+  messagingSenderId: '102848299040',
+  appId: '1:102848299040:web:2be74239f3fd255019bc45'
+};
+// Сложи true, когато входът с Facebook е настроен във Firebase.
+const FACEBOOK = false;
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const META_KEY = 'rust_roads_cloud_v1';
@@ -115,8 +124,8 @@ function start() {
     const m = RR.modal(`<div style="font-size:36px">🔑</div><div class="mtitle">Влез в профила си</div>
       <p class="muted">Така прогресът се пази и можеш да играеш от телефона и компютъра с един и същ запис.</p>
       <button class="primary" data-c="google">Вход с Google</button>
-      <button data-c="facebook">Вход с Facebook</button>
-      <p class="muted" id="haccnote" style="min-height:18px;color:#e5c28a">${inApp ? 'Играта е отворена през приложение (напр. Messenger). Ако входът не тръгне, натисни ⋯ горе вдясно → „Отвори в браузър“.' : ''}</p>
+      ${FACEBOOK ? '<button data-c="facebook">Вход с Facebook</button>' : ''}
+      <p class="muted" id="haccnote" style="min-height:18px;color:#e5c28a">${inApp ? 'Играта е отворена през приложение (напр. Messenger). Входът с Google не работи тук: натисни ⋯ горе вдясно → „Отвори в браузър“.' : ''}</p>
       <p class="muted" style="font-size:12px">Пазим само прогреса в играта и името ти. <a href="privacy.html" target="_blank" style="color:#d5b17b">Поверителност</a></p>
       <button data-a="mclose">Затвори</button>`);
     const note = t => { const n = m.querySelector('#haccnote'); if (n) n.textContent = t; };
