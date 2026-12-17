@@ -1,0 +1,2 @@
+Three.js r160: MIT (see THREE-LICENSE.txt). Optional CC0 Foley recordings by Joseph Sardin / BigSoundBank: Plastic cover #1 (2895), Fall 2 sheet steel bars #3 (1778), Can that are crushed (0118). https://bigsoundbank.com/plastic-cover-1-s2895.html https://bigsoundbank.com/fall-2-sheet-steel-bars-3-s1778.html https://bigsoundbank.com/can-that-are-crushed-s0118.html . Original procedural collision audio included as fallback. All assets local at runtime.
+Original procedural surface textures, sky gradient, car detailing and shadow effects: Rust & Roads project.

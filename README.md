@@ -1,15 +1,11 @@
 # Rust & Roads
 
-3D браузърна игра с доставки по балканските пътища. HTML, CSS, JavaScript, Three.js r160.
-A 3D browser delivery game on Balkan roads.
+Browser driving and transport-management game. Official site: https://rust-and-roads.vercel.app/
 
-Играй / Play: https://rust-and-roads.vercel.app
+## Build
 
-## Езици / Languages
+Node.js 22+; run `npm install` and `npm run build`, then serve `dist/` with an HTTP static server. The build downloads three CC0 sound recordings credited in `credits.txt`. Three.js and all sound files are local at runtime. `dist/portals/` contains the separate CrazyGames, Poki and Playgama ZIP packages, with SDK adapters. These must pass official platform testing before submission. The standalone version preserves the `rust_roads_hustle_v3` local save key and existing Firebase login. No secrets should be added to this public repository.
 
-Играта е на български и английски. Езикът се избира от браузъра (bg → български, всичко друго → английски) и се сменя с бутона 🌐 долу.
+## v1.3.1
 
-- Всеки текст в кода е обвит в `RRt("…")` (на български).
-- Английските преводи са в `lang-en.js` (`window.RR_EN`, ключът е българският текст).
-- Неподвижните текстове в HTML се превеждат при зареждане от `RRtr()`.
-- При нов текст: обвий го в `RRt("…")` и добави превода в `lang-en.js`. Без превод се показва българският текст.
+Responsive desktop/portrait/landscape layout, stable traffic colors, synchronized swept lane collision at each obstacle crossing, visible hazard warning requirement, road encounters, 23 cars, daily rewards, 2D and 3D views. Warning exposure resets on reload or pause; a hazard without prior visible warning cannot cause damage. Automated collision and delivery tests passed; visual GPU/audio/device and official portal tests remain necessary.
