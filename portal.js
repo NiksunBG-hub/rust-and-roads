@@ -7,7 +7,7 @@ function changed(){window.dispatchEvent(new Event('rr-profile-change'));}
 function label(ok){const el=document.getElementById('hsave');if(el)el.textContent=window.RR_LANG==='bg'?(ok?'✓ Запазено':'Само текуща сесия'):(ok?'✓ Progress saved':'Session only');}
 function sync(){hook.mute();hook.inert(paused||ad||authBusy);changed();}
 async function read(){const values=await sdk().storage.get(keys);if(!Array.isArray(values)||values.length!==keys.length)throw Error('Storage returned unexpected format');return values.map(string);}
-async function init(){if(initPromise)return initPromise;initPromise=(async()=>{await sdk().initialize();initialized=true;const p=sdk().platform;silent=p.isAudioEnabled===false;paused=!!p.isPaused;window.RR_LANG=/^bg(?:-|$)/i.test(String(p.language||''))?'bg':'en';
+async function init(){if(initPromise)return initPromise;initPromise=(async()=>{sdk().gameVersion='1.4.3';await sdk().initialize();initialized=true;const p=sdk().platform;silent=p.isAudioEnabled===false;paused=!!p.isPaused;window.RR_LANG=/^bg(?:-|$)/i.test(String(p.language||''))?'bg':'en';
 p.on(sdk().EVENT_NAME.PAUSE_STATE_CHANGED,v=>{paused=!!v;sync();});p.on(sdk().EVENT_NAME.AUDIO_STATE_CHANGED,v=>{silent=!v;sync();});
 sdk().advertisement.on(sdk().EVENT_NAME.INTERSTITIAL_STATE_CHANGED,v=>{if(v==='opened')ad=true;else if(v==='closed'||v==='failed')ad=false;sync();});
 try{const values=await read();keys.forEach((k,i)=>{if(values[i]!=null)cache[k]=values[i];});saveOK=true;}catch(e){console.warn('Bridge storage unavailable',e);}

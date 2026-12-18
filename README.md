@@ -1,6 +1,6 @@
-# Rust & Roads — Playgama edition v1.4.2 (candidate)
+# Rust & Roads — Playgama edition v1.4.3 (candidate)
 
-This isolated release preserves the existing Playgama game, Bridge SaaS `total_xp` leaderboard and `rust_roads_portal_playgama_v1` progress key. It does not change the default branch or the currently published qualification archive.
+This isolated release preserves the existing Playgama game, Bridge SaaS `total_xp` leaderboard and `rust_roads_portal_playgama_v1` progress key. This source branch is isolated from the default branch. The candidate archive is ready for an authorized qualification update.
 
 ## Build and test
 
@@ -15,3 +15,9 @@ Authorization runs directly from a click, after pending guest saves finish. Gues
 ## QA
 
 Unit tests exercise guest authorization, cancellation, provider name and XP submission, existing account conflict, save backup, a failed read/retry, pending writes, unsupported authorization and a stuck authorization. Continuous-drive tests cover 12,800 seeded courses and checkpoint migration. Control tests exercise independent keyboard and multi-touch inputs. Chromium tests using a mocked Bridge verified the real loader, saved XP, profile name, standings name/guest display and starting a drive at 1280×720, 390×844, and 844×390. Real Playgama identity/leaderboard/storage integration, device/browser coverage, browser rotation, ad behaviour and official QA remain to be verified before replacing the qualifying archive.
+
+## v1.4.3 — Continuous guardrails
+
+- Continuous galvanized guardrails follow the mountain and coast road mesh; posts and reflectors use fixed spacing and instanced geometry. The 2D fallback matches. All prior gameplay and profile/save code is retained.
+- Bridge version is tagged before initialization. The existing active v1.4.2 archive was repacked with only road3d.js, game.html and portal.js changed; no audio or other assets changed.
+- 144 curve/position combinations, existing profile, controls and 12,800 seeded continuous route tests passed. Playgama archive build check PASSED. The QA browser reached the menu and started a delivery in 2D fallback; live 3D rendering, device-specific checks, ads and official full certification were not verified.

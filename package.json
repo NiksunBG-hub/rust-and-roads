@@ -1,6 +1,6 @@
 {
   "name": "rust-and-roads",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "dependencies": {
     "three": "0.160.0",
@@ -8,6 +8,6 @@
   },
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/profile.cjs && node tests/continuous.cjs && node tests/controls.cjs"
+    "test": "node tests/profile.cjs && node tests/continuous.cjs && node tests/controls.cjs && node tests/guardrails.mjs"
   }
 }
