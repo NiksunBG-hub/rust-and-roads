@@ -22,3 +22,9 @@ Stable vehicle height, camera and field of view; no collision screen shake. Whee
 - Optional roadside discoveries are saved in the road journal for review after driving, including the rare-car restoration opportunities. Existing in-progress saves keep their original length and resume without route-choice dialogs.
 
 QA: `npm test` exercises 12,800 seeded courses across all routes and engine levels, including pickup-budget preservation, passable obstacle rows, collision warning rules, progress bonuses, save migration and deferred encounter handling. The full delivery and journal flow was exercised in headless Chromium at 1280×720, 390×844, and 844×390, plus the Playgama build using a mocked SDK. Physical-device and official SDK validation remain necessary.
+
+## v1.4.1 — Simultaneous controls
+
+- Keyboard inputs (physical W/A/S/D and arrow keys) and individual touch pointers are tracked separately. Releasing one control never releases another. Gas and brake can be held while steering either direction; brake has priority if both pedals are held.
+- Steering responds on pointer-down, then repeats while held. Opposite directions use the latest press. Pointer cancellation, pause, visibility changes and SDK blocks clear controls.
+- QA: `npm test` checks independent sources and resets in addition to the continuous delivery suite. Headless Chromium keyboard chord testing passed at 1280×720. Native multi-touch events passed at 390×844, 844×390 and in the Playgama build using a mocked SDK. Physical devices and official SDK qualification remain separate checks.
