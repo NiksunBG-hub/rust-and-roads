@@ -13,3 +13,12 @@ Responsive desktop/portrait/landscape layout, stable traffic colors, synchronize
 ## v1.3.2
 
 Stable vehicle height, camera and field of view; no collision screen shake. Wheel dimensions compensate for vehicle body scale. Distinct pothole geometry and brighter cones; red road rings reserved for potholes, no missing models when obstacle pool fills. QA: 768 simulated scene frames, 17,600 hazard model checks and a real headless Chromium software WebGL test with 24 obstacles, three viewport sizes, two cameras and 2D switching. Physical-device and official portal validation remain necessary.
+
+## v1.4.0 — Continuous deliveries
+
+- Twice the previous nominal driving duration (50–152 seconds before engine upgrades, gas, braking, nitro and road speed modifiers).
+- No route-choice or roadside encounter popups during the drive. The route has three progressively more demanding sections, and finishes at the destination (or fails at 0% condition).
+- Existing base payout, vehicle multipliers, delivery fuel cost, pickup payout, parts, contract and other bonus formulas are unchanged. Extra distance adds hazards, not extra collectible rows. Automatic progress bonuses replace route choices (+12% at the second section, +22% at the final section).
+- Optional roadside discoveries are saved in the road journal for review after driving, including the rare-car restoration opportunities. Existing in-progress saves keep their original length and resume without route-choice dialogs.
+
+QA: `npm test` exercises 12,800 seeded courses across all routes and engine levels, including pickup-budget preservation, passable obstacle rows, collision warning rules, progress bonuses, save migration and deferred encounter handling. The full delivery and journal flow was exercised in headless Chromium at 1280×720, 390×844, and 844×390, plus the Playgama build using a mocked SDK. Physical-device and official SDK validation remain necessary.
