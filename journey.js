@@ -34,16 +34,53 @@ function segment(j,from,to,seconds,ri,kind=j.stage?profiles[j.profile].kind:'int
  }
  return ev.sort((a,b)=>a.at-b.at);
 }
-function moving(e,p){if(!e.moving)return;const u=clamp((p-(e.at-.070))/.048,0,1),v=u*u*(3-2*u);e.drawLane=e.startLane+(e.targetLane-e.startLane)*v;e.lane=u>=.5?e.targetLane:e.startLane;}
+
+// Continuous journeys use the old pickup budget; extra road rows contain hazards only.
+const LONG_TRIP=2,LEGS=['intro','explore','risk'],LEG_BONUSES=[0,.12,.22];
+function continuousLeg(j,stage,seconds,ri){
+ const from=stage?j.points[stage-1]:0,to=j.points[stage],copy={...j,stage};
+ const ev=segment(copy,from,to,seconds,ri,LEGS[stage]);
+ // Shorten the normalized lane-change animation on longer roads so traffic
+ // still behaves in real travel time rather than sliding across several rows.
+ for(const e of ev)if(e.moving){e.moveLead=.070/(j.durationScale||1);e.moveSpan=.048/(j.durationScale||1);}
+ if(stage===0||j.durationScale===1)return ev;
+ const rows=[...new Set(ev.map(e=>e.at))],R=rng((j.seed+Math.imul(stage+5,0x85ebca6b)+ri*71)>>>0);
+ for(let i=0;i<rows.length-1;i++){
+   if(stage===1&&i%2!==0)continue;
+   const at=(rows[i]+rows[i+1])/2,lane=Math.floor(R()*3),type=stage===1?(R()<.6?'cone':'hole'):['cone','hole','barrier','car'][Math.floor(R()*4)];
+   const e={at,lane,type,done:false,taken:false};if(type==='car')trafficColor(e,j);ev.push(e);
+ }
+ return ev.sort((a,b)=>a.at-b.at);
+}
+function prepareContinuous(j,seconds,ri,events=[],legacy=false){
+ if(j.continuous)return events;
+ j.continuous=true;j.durationScale=legacy?1:LONG_TRIP;
+ const first=legacy?j.stage+1:0;
+ const out=events.slice();
+ for(let stage=first;stage<j.points.length;stage++)out.push(...continuousLeg(j,stage,seconds,ri));
+ return out.sort((a,b)=>a.at-b.at);
+}
+function advance(j,p){
+ let changed=false;
+ while(j.stage<j.points.length-1&&p>=j.points[j.stage]){
+  j.stage++;j.choices.push(LEGS[j.stage]);j.bonusRate+=LEG_BONUSES[j.stage];changed=true;
+ }
+ return changed;
+}
+// Gradual acceleration on a single, visually continuous road. Brake and gas
+// remain under the player's control; difficulty also rises through hazard rows.
+function pace(p){return .91+.22*clamp(p,0,1);}
+
+function moving(e,p){if(!e.moving)return;const u=clamp((p-(e.at-(e.moveLead??.070)))/(e.moveSpan??.048),0,1),v=u*u*(3-2*u);e.drawLane=e.startLane+(e.targetLane-e.startLane)*v;e.lane=u>=.5?e.targetLane:e.startLane;}
 function bend(j,d,travel){if(!j)return 0;const a=profiles[j.profile]?.amp||0,x=travel/48+j.phase,w=d/48;return a*(Math.sin(x+w)-Math.sin(x)-w*Math.cos(x)*Math.exp(-Math.abs(d)/40));}
 function contract(j,trip){if(j.contract==='fragile')return trip.holes<=1;if(j.contract==='express')return j.elapsed<=trip.length*1.06;return trip.got>=j.goal;}
 
 const hazardTypes=['hole','cone','barrier','car'],hazard=e=>hazardTypes.includes(e.type);
 function distance(e,trip,p=trip.prog){return (e.at-p)*trip.length*.018;}
-function laneAt(e,p){if(!e.moving)return Number(e.drawLane??e.lane);const u=clamp((p-(e.at-.070))/.048,0,1);return e.startLane+(e.targetLane-e.startLane)*u*u*(3-2*u);}
+function laneAt(e,p){if(!e.moving)return Number(e.drawLane??e.lane);const u=clamp((p-(e.at-(e.moveLead??.070)))/(e.moveSpan??.048),0,1);return e.startLane+(e.targetLane-e.startLane)*u*u*(3-2*u);}
 function overlaps(e,player,p=e.at){const width=({hole:.39,cone:.36,barrier:.64,car:.54})[e.type]??.48;return Number.isFinite(player)&&Math.abs(laneAt(e,p)-player)<=width;}
 function warnings(trip){const lanes=[null,null,null];if(!trip)return lanes;for(const e of trip.events){if(e.done||e.taken||!hazard(e))continue;const d=distance(e,trip);if(d<0||d>42)continue;const i=clamp(Math.round(laneAt(e,trip.prog)),0,2);if(!lanes[i]||distance(lanes[i],trip)>d)lanes[i]=e;}return lanes;}
 function canHit(e,player,seen,oldProg,newProg){return !e.done&&!e.taken&&Number.isFinite(e.at)&&e.at>=oldProg-1e-8&&e.at<=newProg&&overlaps(e,player,e.at)&&(!hazard(e)||seen>=220);}
 
-window.RRJourney={profiles,plan,options,segment,moving,bend,contract,clamp,trafficColor,hazard,distance,laneAt,overlaps,warnings,canHit};
+window.RRJourney={profiles,plan,options,segment,continuousLeg,prepareContinuous,advance,pace,LONG_TRIP,moving,bend,contract,clamp,trafficColor,hazard,distance,laneAt,overlaps,warnings,canHit};
 })();

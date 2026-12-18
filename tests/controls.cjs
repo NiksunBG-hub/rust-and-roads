@@ -1,0 +1,23 @@
+const assert=require('node:assert/strict');
+require('../controls.js');
+const {create,keyInput}=globalThis.RRControls;
+let lane=1,steer=[],states=[];const input=create(d=>{steer.push(d);lane=Math.max(0,Math.min(2,lane+d));},held=>states.push(Object.fromEntries(Object.entries(held).map(([k,v])=>[k,v.size]))));
+const held=input.held;
+assert.equal(keyInput({code:'KeyW',key:'ц'}).kind,'gas');
+assert.equal(keyInput({code:'ArrowLeft',key:'ArrowLeft'}).kind,'left');
+assert.equal(keyInput({key:'D'}).kind,'right');
+assert.equal(keyInput({key:'F'}),null);
+input.press('gas','key:KeyW',0);input.press('left','key:ArrowLeft',10);
+assert.equal(lane,0);assert.equal(held.gas.size,1);input.release('key:ArrowLeft',20);assert.equal(held.gas.size,1);
+input.press('right','key:ArrowRight',30);assert.equal(lane,1);input.release('key:ArrowRight',45);
+input.press('brake','key:KeyS',50);assert.equal(held.gas.size,1);assert.equal(held.brake.size,1);
+input.press('right','pointer:2',60);assert.equal(lane,2);input.release('pointer:2',65);assert.equal(held.brake.size,1);
+input.release('key:KeyS',70);assert.equal(held.gas.size,1);
+input.press('gas','key:ArrowUp',75);input.press('gas','pointer:1',76);input.release('key:KeyW',80);assert.equal(held.gas.size,2);
+input.release('pointer:1',90);assert.equal(held.gas.size,1);input.release('key:ArrowUp',100);assert.equal(held.gas.size,0);
+// Multi-touch, opposing steering and deterministic held-button repeats.
+input.press('brake','pointer:3',110);input.press('left','pointer:4',120);assert.equal(lane,1);input.tick(469);assert.equal(lane,1);input.tick(470);assert.equal(lane,0);
+input.press('right','pointer:5',480);assert.equal(lane,1);assert.equal(held.left.size,1);assert.equal(held.right.size,1);input.release('pointer:5',485);
+input.tick(835);assert.equal(lane,0);assert.equal(held.brake.size,1);
+input.clear();assert.deepEqual(Object.values(held).map(s=>s.size),[0,0,0,0]);const n=steer.length;input.tick(10000);assert.equal(steer.length,n);
+console.log('Independent keyboard/pointer, multi-touch, dual pedals, opposing steering, repeat and reset tests passed.');

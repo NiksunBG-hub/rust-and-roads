@@ -1,0 +1,29 @@
+{
+  "game": {
+    "adaptToSafeArea": true
+  },
+  "advertisement": {
+    "interstitial": {
+      "placements": [
+        {
+          "id": "delivery_finished"
+        }
+      ]
+    }
+  },
+  "leaderboards": [
+    {
+      "id": "total_xp",
+      "isMain": true
+    }
+  ],
+  "saas": {
+    "publicToken": "cmxrmipbp0ahzh50hk7r5uzhx",
+    "leaderboards": {
+      "platforms": [
+        "playgama",
+        "qa_tool"
+      ]
+    }
+  }
+}
