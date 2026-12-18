@@ -28,3 +28,9 @@ QA: `npm test` exercises 12,800 seeded courses across all routes and engine leve
 - Keyboard inputs (physical W/A/S/D and arrow keys) and individual touch pointers are tracked separately. Releasing one control never releases another. Gas and brake can be held while steering either direction; brake has priority if both pedals are held.
 - Steering responds on pointer-down, then repeats while held. Opposite directions use the latest press. Pointer cancellation, pause, visibility changes and SDK blocks clear controls.
 - QA: `npm test` checks independent sources and resets in addition to the continuous delivery suite. Headless Chromium keyboard chord testing passed at 1280×720. Native multi-touch events passed at 390×844, 844×390 and in the Playgama build using a mocked SDK. Physical devices and official SDK qualification remain separate checks.
+
+## v1.4.3 — Continuous guardrails
+
+- One continuous galvanized W-beam follows the road shoulder on mountain and coastal roads. Instanced posts and reflectors stay attached as the road scrolls; the 2D fallback draws matching continuous rails.
+- The original game rules, economy, controls, obstacles and save format are unchanged.
+- QA: 144 combinations of curve phase and travel distance validate geometric continuity, road alignment, support spacing, normals, visibility and constant draw-object count. Existing control and delivery tests still pass.
