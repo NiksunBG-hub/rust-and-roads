@@ -84,18 +84,429 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 #hustle .rrlane small{display:block;font-size:8px;letter-spacing:.25px;font-weight:650}#hustle .rrlane b{font-size:11px;white-space:nowrap}#hustle .rrlane.danger{background:#762c22ed;color:#fff4d9;border-color:#ffb390}#hustle .rrlane.clear{opacity:.64}
 @media(max-height:500px) and (orientation:landscape){#hustle #hwarnings{top:29px;width:min(83%,230px)}#hustle .rrlane{padding:2px 3px}#hustle .rrlane b{font-size:10px}}
 #hustle .scene.shake{animation:none!important;transform:none!important}#hustle .scene.boost::after{animation:none!important;box-shadow:inset 0 0 24px 4px #3f8fe844}#hustle .scene{transform:none!important}#hustle .controls,#hustle .pedals,#hustle #hleft,#hustle #hright,#hustle #hgas,#hustle #hbrake{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#hustle #hleft[aria-pressed=true],#hustle #hright[aria-pressed=true]{background:#d5b17b;color:#22281d}
+#hustle #hprofile{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hustle.driving #hprofile{display:none!important}#hustle #hprofile[hidden]{display:none!important}#hustle.rr-mobile #rrkeys{display:none!important}#hustle.rr-desktop #hleft,#hustle.rr-desktop #hright,#hustle.rr-desktop #hhorn,#hustle.rr-desktop #hgas,#hustle.rr-desktop #hbrake{display:none!important}#hustle.rr-desktop .controls,#hustle.rr-desktop .pedals{grid-template-columns:1fr!important}/* Original Rust & Roads dashboard concept: graphite, copper and ice-blue. */
+#hustle{--dash:#0b1017;--plate:#141d29;--plate2:#1d2937;--outline:#2d3e50;--text:#f6f7fa;--muted:#a9b8cb;--amber:#ffaf69;--blue:#77dce6;--drive-edge:14px;position:relative;background:var(--dash);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em;box-shadow:none}
+#hustle .head{padding:10px 18px;background:linear-gradient(112deg,#162431 0%,#101722 50%,#0b1119 100%);border-bottom:1px solid var(--outline);gap:10px}
+#hustle .head>div:first-child{position:relative;padding-left:17px}
+#hustle .head>div:first-child:before{content:"";position:absolute;left:1px;top:3px;bottom:3px;width:5px;border-radius:1px;background:var(--amber);transform:skewX(-11deg)}
+#hustle .brand{color:#f7f9fc;font-size:clamp(19px,2.4vw,27px);font-weight:950;letter-spacing:1.5px;line-height:1;text-shadow:none}
+#hustle .head .muted{margin-top:5px;color:#aabed2;font-size:10px;letter-spacing:.1em;line-height:1.15;text-transform:uppercase}
+#hustle .head #hlvl{font-size:20px;line-height:1;color:var(--amber);font-weight:900}
+#hustle .head .lvlbar{width:64px;margin-top:3px}
+#hustle .muted{color:var(--muted)}
+#hustle .stats{background:linear-gradient(90deg,#101923,#131f2b);padding:8px 18px;gap:12px;border-bottom:1px solid var(--outline)}
+#hustle .stats .stat{min-width:0;padding:2px 10px 2px 0;border-right:1px solid #2b3a4b}
+#hustle .stats .stat:last-child{border-right:0}
+#hustle .stats .stat>.muted:first-child{font-size:10px;text-transform:uppercase;font-weight:750;letter-spacing:.08em}
+#hustle .stat strong{font-size:clamp(15px,2.1vw,22px);font-weight:850;line-height:1.2;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+#hustle .stat .cash{color:var(--amber)}
+#hustle .stats .bar{max-width:180px;height:4px;margin-top:4px}
+#hustle .bar{background:#2b3b4e;border-radius:2px}
+#hustle .bar i{background:var(--amber);border-radius:2px}
+#hustle #hfbar{background:var(--blue)}
+#hustle #hhbar{background:#7bd4a8!important}
+#hustle .body{background:var(--dash);border-left:1px solid var(--outline);padding:12px;gap:9px}
+#hustle button{background:#233140;border:1px solid #34495c;color:#edf4fa;border-radius:6px;box-shadow:none;font-weight:720;line-height:1.16;transition:background .12s,border-color .12s,transform .12s}
+#hustle button:hover:not(:disabled){background:#344a5f;border-color:#58758b}
+#hustle button:active:not(:disabled){transform:translateY(1px)}
+#hustle button:disabled{opacity:.5}
+#hustle button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#hustle button.primary{background:linear-gradient(110deg,#ffbd80,#ec8848);border:1px solid #ffbd80;color:#18171a;font-weight:900;box-shadow:0 6px 15px #e7833520}
+#hustle button.primary:hover:not(:disabled){background:#ffc792}
+#hustle .controls{margin:0;gap:6px}
+#hustle:not(.driving) .controls{display:block}
+#hustle:not(.driving) .controls>button:not(#hgo){display:none!important}
+#hustle #hgo{min-height:51px;width:100%;font-size:17px;letter-spacing:.06em;text-transform:uppercase;border-radius:6px}
+#hustle .rr-routehud{padding:10px 12px;background:linear-gradient(125deg,#1a2938,#14202c);border:1px solid #32465a;border-left:3px solid var(--amber);border-radius:7px;min-width:0}
+#hustle .rr-routehud>.row{color:var(--text);font-size:14px;line-height:1.2;font-weight:800;gap:8px}
+#hustle .rr-routehud #hroute{min-width:0;overflow-wrap:anywhere}
+#hustle .rr-routehud #hpct{font-size:14px;color:var(--amber);white-space:nowrap}
+#hustle .rr-routehud>.bar{height:5px;margin:6px 0 0}
+#hustle #hmsg{color:#c3d0dd;font-size:11px;line-height:1.3;margin:7px 0 0;max-height:2.6em}
+#hustle:not(.driving) #hpct,#hustle:not(.driving) .rr-routehud>.bar{display:none}
+#hustle .rr-tools{display:flex;flex-direction:column;gap:5px;min-width:0}
+#hustle .rr-tools .rrquick,#hustle .rr-tools .viewbar{margin:0;gap:4px}
+#hustle .rr-tools button{min-height:36px;font-size:11px;padding:7px 8px;white-space:nowrap}
+#hustle .tabs{gap:4px;padding:0 0 6px;border-bottom:1px solid var(--outline);margin:0}
+#hustle .tabs button{background:#111b26;border:1px solid transparent;color:#afc0d0;font-size:clamp(10px,1vw,12px);padding:8px 3px;min-height:45px;border-radius:5px}
+#hustle .tabs button.active{background:#28394a;color:#fff4e8;border-color:#65717f;box-shadow:inset 0 -3px var(--amber)}
+#hustle .tabs button.dot:after{background:var(--amber);box-shadow:none;animation:none;width:6px;height:6px;right:4px}
+#hustle .rrmanage{scrollbar-color:#4c6378 #0b1017}
+#hustle .rrmanage .subhead{color:#eaf1f8;font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.07em;margin:10px 0 7px}
+#hustle .rrmanage .item{border-radius:7px;background:linear-gradient(110deg,#172432,#131c28);border:1px solid #2a3d50;margin:6px 0;padding:12px 10px;gap:10px;min-height:58px}
+#hustle .rrmanage .item>div:first-child{min-width:0}
+#hustle .rrmanage .item strong{color:var(--text);font-size:14px;font-weight:750;line-height:1.3}
+#hustle .rrmanage .item .muted{font-size:11px;color:#a9b8cb;line-height:1.35;margin-top:3px}
+#hustle .rrmanage .item.selected{border-color:var(--amber);box-shadow:inset 3px 0 var(--amber);background:#26313a}
+#hustle .rrmanage .item button{padding:9px 10px;font-size:12px;border-radius:5px;color:#f6e5d3}
+#hustle .rrmanage .item.selected button{color:var(--amber);background:#151d26;border-color:#70543d}
+#hustle .rrmanage .goal{background:#15212d;border:1px solid #293d50;border-radius:6px;color:#e6edf5;padding:11px;margin-top:8px}
+#hustle .rrmanage .next{color:#c3d2e0;font-size:12px;line-height:1.4}
+#hustle .rrmanage .next b{color:var(--amber)}
+#hustle .rrmanage .foot{border-color:#2b4052}
+#hustle .rrmanage .foot button{background:#192637;color:#d9e3ed}
+#hustle .scene{background:#1b2c37;isolation:isolate}
+#hustle .scene:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0b111b55,transparent 23%,transparent 72%,#0a111c88)}
+#hustle:not(.driving) .scene:before{background:linear-gradient(0deg,#080d18bb 0%,transparent 46%)}
+#hustle .scene canvas{object-fit:contain}
+#hustle .tag,#hustle #h3dstat{background:#0d1622bd!important;border:1px solid #9db8ce33!important;border-radius:5px!important;color:#eaf2f8;font-weight:700;letter-spacing:.02em;backdrop-filter:none;z-index:2;padding:6px 9px!important}
+#hustle .tag{top:12px;left:12px;font-size:11px}
+#hustle .tag.right{left:auto;right:12px}
+#hustle #h3dstat{font-size:10px!important;bottom:10px!important;left:12px!important}
+#hustle .rr-vehicle{position:absolute;z-index:2;bottom:44px;left:20px;right:18px;pointer-events:none;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 10px #000b}
+#hustle .rr-vehicle small{color:#d1dce8;font-size:11px;letter-spacing:.15em;font-weight:750;text-transform:uppercase}
+#hustle .rr-vehicle strong{color:#fff;font-size:clamp(23px,3.8vw,48px);font-weight:950;letter-spacing:-.025em;line-height:1.05}
+#hustle.driving .rr-vehicle,#hustle:not(.driving) #hspeed{display:none!important}
+#hustle #hspeed{--rr-speed:0deg;position:absolute;bottom:22px;right:22px;width:clamp(116px,15vw,184px);aspect-ratio:1;display:grid;place-items:center;isolation:isolate;z-index:4;border:none!important;border-radius:50%;background:radial-gradient(circle,#111c29f2 0%,#111b29e8 57%,#0c1521d9 59%,#0c1521c9 80%,#0b131e88 81%)!important;box-shadow:0 7px 25px #0004;backdrop-filter:none;pointer-events:none;padding:0!important;color:#f9fbff;font-size:12px!important}
+#hustle .rr-gauge-ring{position:absolute;inset:5px;border-radius:50%;background:conic-gradient(from 225deg,var(--blue) 0deg,var(--amber) var(--rr-speed),#4a6179 var(--rr-speed),#4a6179 270deg,transparent 270deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));opacity:.95}
+#hustle .rr-gauge-ring:after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 225deg,transparent 0deg 8deg,#101a27 8deg 10deg)}
+#hustle .rr-gauge-face{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;gap:4px;position:relative;padding-top:3px}
+#hustle #hspeednum{font-size:clamp(35px,5.3vw,68px);font-weight:950;line-height:.98;letter-spacing:-.055em;font-style:italic}
+#hustle .rr-speed-unit{font-size:11px;color:#b1c2d3;letter-spacing:.13em;text-transform:uppercase;font-weight:800}
+#hustle #hpace{font-size:9px;min-height:11px;letter-spacing:.12em;font-weight:800;color:var(--blue);margin-top:2px}
+#hustle #hboostlabel{font-size:9px;color:#ffaf69;letter-spacing:.08em;font-weight:850}
+#hustle #hboostlabel[hidden]{display:none}
+#hustle #hspeed.boosted .rr-gauge-ring{filter:drop-shadow(0 0 5px #ff9a54)}
+#hustle .journey{background:transparent;border:0;border-top:1px solid #627e993d;border-radius:0;padding:7px 0 0;margin:6px 0 0;min-height:0;font-size:11px;color:#e8f0f9}
+#hustle .journey .jcontract{color:var(--blue);font-weight:750}
+#hustle .journey .jmeta{color:#b4c5d5}
+#hustle .jroute{gap:4px;margin:5px 0}
+#hustle .jroute span{height:4px;background:#41536a;border-radius:1px}
+#hustle .jroute span.done{background:var(--blue)}
+#hustle .jroute span.now{background:var(--amber)}
+#hustle .encnotice{color:var(--amber)}
+#hustle #hcombo{background:#ffc08a;color:#20242a;border-radius:5px;box-shadow:0 4px 12px #0005;font-size:13px;font-weight:900;z-index:5}
+#hustle .rrlane{background:#12202ddf;border-radius:5px;color:#edf5fc;border-color:#60758d8a}
+#hustle .rrlane.danger{background:#8c2c2bf0;border-color:#ff8f7f;color:#fff}
+#hustle .card,#hustle #hbranchcard,#hustle #hencCard{background:linear-gradient(145deg,#1b2939,#101a26);border:1px solid #40556c;border-radius:10px;box-shadow:0 24px 70px #000b;color:#eff4f9}
+#hustle .mtitle,#hustle #hbranchtitle,#hustle #hencTitle{color:var(--text);font-weight:900}
+#hustle #hmodal,#hustle #hbranch,#hustle #hencounter{background:#070e18ce}
+#hustle .sumrow{border-color:#395069}
+#hustle .total{color:var(--amber)}
+#hustle .days div,#hustle .how{background:#101b28;color:#b9c9d8}
+#hustle .days .now{outline-color:var(--amber)}
+#hustle .days .done{background:#214743}
+#hustle .how b,#hustle .jchoice strong,#hustle .encoption b{color:#f5e4d7}
+#hustle .how p,#hustle .jchoice small,#hustle .encoption small{color:#c6d5e0}
+#hustle .aim,#hustle .unlock{background:#1e343d;border-color:#4c7a86;color:#e1f1f3}
+#hustle .toast{background:#ffd1aa;color:#18202a;border-radius:6px}
+#hustle #hhint{background:#122134ef;border-color:#78a4c4;border-radius:7px}
+#hustle #hupd{background:var(--amber);color:#15212f}
+/* Gameplay is an immersive canvas with compact controls on its edges. */
+#hustle.driving{display:block;position:relative;height:100dvh;overflow:hidden;background:#0b1017;--drive-edge:14px}
+#hustle.driving .head{display:none}
+#hustle.driving .scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;z-index:1}
+#hustle.driving .body{position:absolute;inset:0;display:block;background:transparent;border:0;padding:0;overflow:visible;pointer-events:none;z-index:6}
+#hustle.driving .body button{pointer-events:auto}
+#hustle.driving .rr-routehud{position:absolute;left:var(--drive-edge);top:var(--drive-edge);width:clamp(230px,28vw,345px);background:#101c2bec;padding:10px 12px;box-shadow:0 3px 20px #0003}
+#hustle.driving #hmsg{max-height:2.5em;overflow:hidden;font-size:11px;display:block}
+#hustle.driving .stats{position:absolute;right:var(--drive-edge);top:var(--drive-edge);z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:clamp(300px,32vw,420px);gap:7px;padding:9px 12px;background:#101b29ed;border:1px solid #53677d80;border-radius:7px;box-shadow:0 3px 20px #0003}
+#hustle.driving .stats .stat{padding:0 5px 0 0}
+#hustle.driving .stats .stat>.muted:first-child{font-size:9px;letter-spacing:.04em}
+#hustle.driving .stat strong{font-size:clamp(14px,1.5vw,19px)}
+#hustle.driving .stats .bar{height:3px}
+#hustle.driving .rr-tools{position:absolute;top:91px;right:var(--drive-edge);width:clamp(300px,32vw,420px);display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:4px}
+#hustle.driving .rr-tools .rrquick,#hustle.driving .rr-tools .viewbar{display:flex;margin:0;flex-wrap:wrap;justify-content:flex-end}
+#hustle.driving .rr-tools button{background:#142333ed;border-color:#51677d;padding:7px 9px;min-height:36px;font-size:11px}
+#hustle.driving #hpause{background:#243c50;border-color:#82b5ce}
+#hustle.driving #rrkeys{position:fixed;left:var(--drive-edge);bottom:49px;display:block;color:#eaf2f8;background:#101b29d9;padding:5px 9px;border-radius:4px;pointer-events:none;font-size:10px}
+#hustle.driving .rrmanage,#hustle.driving .tabs,#hustle.driving #hgo,#hustle.driving #hjournal,#hustle.driving #hprofile{display:none!important}
+#hustle.driving .scene #hwhere{top:auto;bottom:74px;left:var(--drive-edge);max-width:48%}
+#hustle.driving .scene #hweather{top:var(--drive-edge);right:auto;left:50%;transform:translateX(-50%)}
+#hustle.driving #h3dstat{left:var(--drive-edge)!important;bottom:15px!important}
+#hustle.driving #hwarnings{top:55px;width:clamp(175px,20vw,270px)}
+#hustle.driving #hcombo{top:98px}
+#hustle.driving .controls,#hustle.driving .pedals{display:none}
+#hustle.rr-mobile.driving .controls{display:grid;grid-template-columns:repeat(3,minmax(48px,1fr));position:absolute;bottom:var(--drive-edge);left:var(--drive-edge);width:min(230px,43vw);margin:0;gap:6px;pointer-events:none}
+#hustle.rr-mobile.driving .pedals{display:grid;grid-template-columns:1fr 1fr;position:absolute;bottom:var(--drive-edge);right:var(--drive-edge);width:min(210px,34vw);margin:0;gap:6px;pointer-events:none}
+#hustle.rr-mobile.driving .controls button,#hustle.rr-mobile.driving .pedals button{min-height:58px!important;height:58px;background:#152838ed;border:1px solid #68889f;box-shadow:0 3px 9px #0004;font-size:14px;touch-action:none;user-select:none;pointer-events:auto}
+#hustle.rr-mobile.driving .controls button{font-size:22px;line-height:1}
+#hustle.rr-mobile.driving #hhorn{width:auto;min-width:0;justify-self:stretch;margin:0;font-size:17px!important;color:#eff6fc;opacity:1}
+#hustle.rr-mobile.driving #hbrake{border-color:#dc8880;color:#ffb1a6;background:#572b31df;font-weight:850}
+#hustle.rr-mobile.driving #hgas{border-color:#79d4cb;color:#c2fdf2;background:#214e50df;font-weight:850}
+#hustle.rr-mobile.driving .controls button[aria-pressed=true],#hustle.rr-mobile.driving .pedals button[aria-pressed=true]{background:var(--amber)!important;color:#16212c!important;border-color:#ffe8c9;transform:translateY(1px)}
+#hustle.rr-mobile.driving #rrkeys{display:none!important}
+#hustle.rr-mobile.driving #hspeed{bottom:11px;left:50%;right:auto;transform:translateX(-50%);width:clamp(105px,12vw,150px)}
+#hustle.rr-mobile.driving #hspeednum{font-size:clamp(32px,4.4vw,52px)}
+#hustle.rr-mobile.driving #hwhere{bottom:83px}
+#hustle.rr-mobile.driving #h3dstat{bottom:106px!important}
+@media(min-aspect-ratio:6/5) and (min-width:700px){
+ #hustle:not(.driving){grid-template-columns:minmax(0,1fr) clamp(330px,30vw,455px);grid-template-rows:auto auto minmax(0,1fr)}
+ #hustle:not(.driving) .scene{grid-row:3;grid-column:1}
+ #hustle:not(.driving) .body{grid-row:3;grid-column:2;padding:12px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #hustle{--drive-edge:8px}
+ #hustle .head{padding:5px 9px}
+ #hustle .brand{font-size:18px}
+ #hustle .head .muted{display:block;font-size:8px;margin-top:2px}
+ #hustle .head #hlvl{font-size:15px}
+ #hustle .stats{padding:3px 8px;gap:6px}
+ #hustle .stat strong{font-size:14px}
+ #hustle:not(.driving){grid-template-columns:minmax(0,1fr) clamp(268px,36vw,360px);grid-template-rows:auto auto minmax(0,1fr)}
+ #hustle:not(.driving) .body{padding:6px;gap:5px}
+ #hustle .rr-routehud{padding:6px 8px}
+ #hustle #hgo{min-height:40px;font-size:14px}
+ #hustle .rr-tools button{font-size:10px;padding:5px 6px;min-height:30px}
+ #hustle .tabs button{min-height:35px;font-size:10px}
+ #hustle .rrmanage .item{padding:7px 6px;min-height:46px}
+ #hustle .rrmanage .item strong{font-size:12px}
+ #hustle .rrmanage .item .muted{font-size:10px}
+ #hustle .rr-vehicle{bottom:32px;left:12px}
+ #hustle.driving{--drive-edge:8px}
+ #hustle.driving .rr-routehud{width:clamp(185px,31vw,260px);padding:6px 8px}
+ #hustle.driving .rr-routehud>.row{font-size:12px}
+ #hustle.driving #hpct{font-size:12px}
+ #hustle.driving #hmsg{font-size:10px;max-height:1.3em;margin-top:4px}
+ #hustle.driving .journey{font-size:10px;padding-top:4px;margin-top:4px}
+ #hustle.driving .stats{width:clamp(220px,32vw,298px);padding:6px 8px;gap:5px}
+ #hustle.driving .stats .stat strong{font-size:12px}
+ #hustle.driving .stats .stat>.muted{font-size:8px}
+ #hustle.driving .stats .bar{height:3px;margin-top:3px}
+ #hustle.driving .rr-tools{top:66px;width:clamp(220px,32vw,298px);gap:3px}
+ #hustle.driving .rr-tools button{min-height:30px;padding:4px 6px;font-size:10px}
+ #hustle.driving .scene #hweather{font-size:9px;top:8px}
+ #hustle.driving #hwarnings{top:40px;width:min(24vw,200px)}
+ #hustle.driving #hcombo{top:76px;font-size:11px}
+ #hustle.driving #hspeed{width:110px;bottom:10px;right:10px}
+ #hustle.driving #hspeednum{font-size:36px}
+ #hustle.driving #hpace{font-size:8px}
+ #hustle.driving .scene #hwhere{bottom:46px;max-width:35%;font-size:10px}
+ #hustle.driving #rrkeys{bottom:34px}
+ #hustle.driving #h3dstat{bottom:5px!important}
+ #hustle.rr-mobile.driving .controls{width:min(202px,35vw);bottom:8px}
+ #hustle.rr-mobile.driving .pedals{width:min(190px,29vw);bottom:8px}
+ #hustle.rr-mobile.driving .controls button,#hustle.rr-mobile.driving .pedals button{height:48px;min-height:48px!important}
+ #hustle.rr-mobile.driving #hspeed{width:105px;bottom:8px}
+ #hustle.rr-mobile.driving #hwhere{bottom:64px;font-size:9px}
+ #hustle.rr-mobile.driving #h3dstat{bottom:87px!important}
+}
+@media(max-aspect-ratio:1/1){
+ #hustle:not(.driving){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(115px,36fr) minmax(0,64fr)}
+ #hustle .head{padding:8px 11px}
+ #hustle .head .muted{font-size:9px;margin-top:3px;display:block}
+ #hustle .stats{padding:6px 9px;gap:6px}
+ #hustle .stats .stat{padding-right:5px}
+ #hustle .stat strong{font-size:15px}
+ #hustle .stats .stat>.muted:first-child{font-size:9px}
+ #hustle:not(.driving) .body{grid-row:4;grid-column:1;border-left:0;border-top:1px solid #2d3e50;padding:7px 9px;gap:6px}
+ #hustle .rr-routehud{padding:7px 9px}
+ #hustle #hgo{min-height:46px;font-size:15px}
+ #hustle .rr-tools{gap:3px}
+ #hustle .rr-tools button{font-size:10px;padding:5px 7px;min-height:36px}
+ #hustle .tabs button{min-height:40px;font-size:11px}
+ #hustle .rrmanage .item{min-height:52px;padding:9px}
+ #hustle .rr-vehicle{bottom:34px;left:13px}
+ #hustle .rr-vehicle strong{font-size:27px}
+ #hustle .rr-vehicle small{font-size:10px}
+ #hustle.driving{--drive-edge:8px}
+ #hustle.driving .stats{left:8px;right:8px;top:8px;width:auto;padding:7px 8px;gap:5px;height:53px;align-items:center}
+ #hustle.driving .stats .stat strong{font-size:14px}
+ #hustle.driving .rr-routehud{top:67px;left:8px;right:8px;width:auto;padding:7px 9px}
+ #hustle.driving .rr-routehud>.row{font-size:13px}
+ #hustle.driving .journey{font-size:10px;margin-top:4px;padding-top:4px}
+ #hustle.driving #hmsg{display:block;font-size:10px;max-height:1.3em;margin-top:4px}
+ #hustle.driving .scene{inset:177px 0 65px;height:auto;width:100%}
+ #hustle.driving .rr-tools{top:auto;bottom:7px;left:8px;right:8px;width:auto;gap:4px;justify-content:center;flex-wrap:wrap}
+ #hustle.driving .rr-tools button{font-size:10px;padding:5px 6px;min-height:34px}
+ #hustle.driving .rr-tools .viewbar{justify-content:center}
+ #hustle.driving #rrkeys{display:none}
+ #hustle.driving .scene #hwhere{top:8px;bottom:auto;left:8px;font-size:10px;max-width:55%}
+ #hustle.driving .scene #hweather{top:8px;right:8px;left:auto;transform:none;font-size:10px}
+ #hustle.driving #hwarnings{top:42px;width:min(72vw,260px)}
+ #hustle.driving #hcombo{top:84px}
+ #hustle.driving #hspeed{width:112px;right:9px;bottom:10px}
+ #hustle.driving #hspeednum{font-size:40px}
+ #hustle.driving #h3dstat{bottom:9px!important}
+ #hustle.rr-mobile.driving .scene{inset:177px 0 130px;height:auto}
+ #hustle.rr-mobile.driving .rr-tools{bottom:72px}
+ #hustle.rr-mobile.driving .controls{width:min(44vw,205px);bottom:8px;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #hustle.rr-mobile.driving .pedals{width:min(40vw,195px);bottom:8px;gap:4px}
+ #hustle.rr-mobile.driving .controls button,#hustle.rr-mobile.driving .pedals button{height:54px;min-height:54px!important;padding:4px 2px;font-size:12px}
+ #hustle.rr-mobile.driving .controls button{font-size:20px}
+ #hustle.rr-mobile.driving #hspeed{left:auto;right:9px;transform:none;bottom:10px;width:102px}
+ #hustle.rr-mobile.driving #hspeednum{font-size:34px}
+ #hustle.rr-mobile.driving #hwhere{top:8px;bottom:auto}
+ #hustle.rr-mobile.driving #h3dstat{bottom:9px!important}
+}
+@media(max-height:650px) and (max-aspect-ratio:1/1){
+ #hustle.driving .rr-routehud{top:62px;padding:5px 7px}
+ #hustle.driving .stats{height:48px;padding:4px 6px}
+ #hustle.driving .journey .jmeta:last-child{display:none}
+ #hustle.driving .scene{top:157px}
+ #hustle.rr-mobile.driving .scene{top:157px;bottom:115px}
+ #hustle.rr-mobile.driving .rr-tools{bottom:63px}
+ #hustle.rr-mobile.driving .controls button,#hustle.rr-mobile.driving .pedals button{height:46px;min-height:46px!important}
+ #hustle.rr-mobile.driving #hspeed{width:86px}
+ #hustle.rr-mobile.driving #hspeednum{font-size:30px}
+ #hustle.rr-mobile.driving .rr-speed-unit,#hustle.rr-mobile.driving #hpace{font-size:8px}
+}
+#hustle [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#hustle button{transition:none}}
+
+/* Compact test revision — keep the road visible rather than filling it with panels. */
+#hustle{--mini-edge:8px;--mini-bg:#0d1722bf;--mini-border:#adbed12e}
+#hustle .head{padding:5px 10px;gap:6px}
+#hustle .head>div:first-child{padding-left:12px}
+#hustle .head>div:first-child:before{width:3px}
+#hustle .brand{font-size:clamp(15px,1.7vw,21px);letter-spacing:.07em}
+#hustle .head .muted{font-size:8px;margin-top:3px}
+#hustle .head #hlvl{font-size:14px}
+#hustle .head .lvlbar{width:42px}
+#hustle .stats{padding:4px 10px;gap:8px}
+#hustle .stats .stat{padding:0 6px 0 0}
+#hustle .stats .stat>.muted:first-child{font-size:9px}
+#hustle .stats .stat strong{font-size:14px}
+#hustle #hjobs{font-size:9px;line-height:1.15}
+#hustle .stats .bar{height:3px;margin-top:2px}
+#hustle:not(.driving) .body{padding:7px;gap:5px;overflow:auto;scrollbar-width:thin}
+#hustle:not(.driving) .rr-routehud{padding:6px 8px;border-left-width:2px}
+#hustle:not(.driving) .rr-routehud>.row{font-size:12px}
+#hustle:not(.driving) #hmsg{font-size:10px;line-height:1.25;margin:3px 0 0}
+#hustle #hgo{min-height:34px;font-size:13px;padding:7px}
+#hustle .rr-tools{gap:3px}
+#hustle:not(.driving) .rr-tools .rrquick,#hustle:not(.driving) .rr-tools .viewbar{gap:3px}
+#hustle .rr-tools button{min-height:29px;font-size:10px;padding:5px 7px}
+#hustle .tabs{gap:2px;padding:0 0 3px}
+#hustle .tabs button{min-height:32px;font-size:10px;padding:5px 2px}
+#hustle .rrmanage{min-height:90px}
+#hustle .rrmanage .subhead{font-size:10px;margin:6px 0 4px}
+#hustle .rrmanage .item{min-height:39px;padding:6px 7px;margin:4px 0;gap:5px}
+#hustle .rrmanage .item strong{font-size:12px}
+#hustle .rrmanage .item .muted{font-size:10px;margin-top:2px}
+#hustle .rrmanage .item button{font-size:10px;padding:7px}
+#hustle .rrmanage .goal{padding:6px;margin-top:4px}
+#hustle .rrmanage .next{font-size:10px}
+#hustle .rr-vehicle{left:10px;bottom:15px;gap:2px}
+#hustle .rr-vehicle small{font-size:9px}
+#hustle .rr-vehicle strong{font-size:clamp(18px,2.4vw,27px)}
+#hustle .tag{font-size:9px;padding:3px 5px!important}
+#hustle:not(.driving) #h3dstat{font-size:8px!important;left:auto!important;right:6px!important;bottom:6px!important;padding:3px 5px!important}
+#hustle .card,#hustle #hbranchcard,#hustle #hencCard{max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-sizing:border-box;overflow-x:hidden!important;padding:12px}
+#hustle .card .mtitle{font-size:17px}
+#hustle .card button{min-height:32px;padding:7px 10px}
+#hustle #rrdetail,#hustle #rrgear{display:none}
+@media(min-aspect-ratio:6/5) and (min-width:700px){
+ #hustle:not(.driving){grid-template-columns:minmax(0,1fr) clamp(240px,25vw,325px)}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #hustle:not(.driving){grid-template-columns:minmax(0,1fr) clamp(228px,28vw,282px)}
+ #hustle:not(.driving) .rrmanage{min-height:80px}
+}
+@media(max-aspect-ratio:1/1){
+ #hustle:not(.driving){grid-template-rows:auto auto minmax(100px,49fr) minmax(0,51fr)}
+ #hustle:not(.driving) .rr-tools button{min-height:31px}
+ #hustle:not(.driving) .body{padding:5px 7px;gap:4px}
+ #hustle:not(.driving) .tabs button{min-height:33px}
+}
+/* Full, uninterrupted viewport. Thin edge HUD, no permanent cards in the road. */
+#hustle.driving{--drive-edge:var(--mini-edge);height:100dvh;min-height:0}
+#hustle.driving .scene,#hustle.rr-mobile.driving .scene{inset:0!important;width:100%;height:100%!important;min-height:0;max-height:none;aspect-ratio:auto}
+#hustle.driving .scene:before{background:none}
+#hustle.driving .body{padding:0!important;overflow:visible!important}
+#hustle.driving .stats{top:var(--mini-edge);right:116px;left:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:clamp(220px,24vw,310px);height:auto;padding:4px 6px;gap:5px;background:var(--mini-bg);border:1px solid var(--mini-border);box-shadow:none;border-radius:4px;align-items:start}
+#hustle.driving .stats .stat{padding:0 4px 0 0}
+#hustle.driving .stats .stat>.muted:first-child{font-size:8px;letter-spacing:.02em;line-height:1.1}
+#hustle.driving .stats .stat strong{font-size:13px;line-height:1.1}
+#hustle.driving #hjobs{display:none}
+#hustle.driving .stats .bar{height:2px;margin-top:2px}
+#hustle.driving .rr-routehud{left:var(--mini-edge);top:var(--mini-edge);right:auto;width:clamp(160px,24vw,215px);padding:4px 6px;border:1px solid var(--mini-border);border-left:2px solid var(--amber);border-radius:4px;background:var(--mini-bg);box-shadow:none}
+#hustle.driving .rr-routehud>.row{display:flex;align-items:center;gap:4px;line-height:1.15;font-size:11px;flex-wrap:nowrap}
+#hustle.driving #hroute{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#hustle.driving #hpct{font-size:11px;flex:none}
+#hustle.driving #rrdetail{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;padding:0;min-height:24px;border:0;background:#ffffff13;color:#fff;font-size:12px}
+#hustle.driving .rr-routehud>.bar{height:2px;margin:2px 0 0}
+#hustle.driving .journey{display:none;font-size:10px;margin:5px 0 0;padding-top:5px}
+#hustle.driving.rr-detail-open .journey{display:block}
+#hustle.driving.rr-detail-open .journey .jmeta:last-child{display:block}
+#hustle.driving .jroute{margin:3px 0}
+#hustle.driving .jroute span{height:2px}
+#hustle.driving #hmsg{position:absolute;top:calc(100% + 5px);left:0;min-width:0;width:min(210px,55vw);box-sizing:border-box;display:none;background:#0d1722b3;border-radius:4px;padding:4px 6px;margin:0;font-size:10px;line-height:1.2;max-height:3.3em;overflow:hidden;text-overflow:ellipsis;text-align:left;pointer-events:none}
+#hustle.driving.rr-message-show #hmsg{display:block}
+#hustle.driving .rr-tools{top:var(--mini-edge);bottom:auto;left:auto;right:var(--mini-edge);width:100px;padding:0;gap:3px;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap}
+#hustle.driving .rr-tools .rrquick{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin:0}
+#hustle.driving .rr-tools button{font-size:10px;min-height:32px;padding:4px 6px;background:#101b28d6;border:1px solid var(--mini-border);border-radius:4px}
+#hustle.driving #hpause{min-height:32px;max-width:67px;padding:4px 5px;white-space:normal;line-height:1.05;font-size:10px;background:#142534c9;border-color:#a1bbd155}
+#hustle.driving #rrgear{display:inline-grid;place-items:center;width:30px;height:32px;font-size:17px;padding:0}
+#hustle.driving #hquality,#hustle.driving .rr-tools .viewbar{display:none}
+#hustle.driving.rr-settings-open #hquality{display:block;width:100%;min-height:30px}
+#hustle.driving.rr-settings-open .rr-tools .viewbar{display:flex;width:100%;justify-content:flex-end}
+#hustle.driving.rr-settings-open .rr-tools .viewbar>div{flex-direction:column;gap:3px!important;max-width:100%}
+#hustle.driving.rr-settings-open .rr-tools .viewbar button{white-space:normal}
+#hustle.driving #rrkeys,#hustle.driving .scene #hwhere,#hustle.driving .scene #hweather,#hustle.driving #h3dstat{display:none!important}
+#hustle.driving #hwarnings{top:49px;max-width:min(230px,42vw);width:auto;min-width:0}
+#hustle.driving #hcombo{top:85px;font-size:11px}
+#hustle.driving #hhint{font-size:11px;max-width:90%;padding:5px 7px}
+#hustle.driving #hspeed,#hustle.rr-mobile.driving #hspeed{bottom:var(--mini-edge);right:var(--mini-edge);left:auto;transform:none;width:clamp(72px,8vw,91px);background:#0b1521c9!important;box-shadow:none}
+#hustle.driving .rr-gauge-ring{inset:3px;mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+#hustle.driving .rr-gauge-face{gap:2px;padding:0}
+#hustle.driving #hspeednum,#hustle.rr-mobile.driving #hspeednum{font-size:clamp(25px,3vw,34px);line-height:1}
+#hustle.driving .rr-speed-unit{font-size:8px;letter-spacing:.04em}
+#hustle.driving #hpace{font-size:7px;min-height:8px;letter-spacing:0;margin:0}
+#hustle.driving #hboostlabel{font-size:7px}
+#hustle.rr-mobile.driving .controls{left:var(--mini-edge);bottom:max(8px,env(safe-area-inset-bottom));width:auto;grid-template-columns:repeat(3,44px);gap:4px}
+#hustle.rr-mobile.driving .pedals{right:var(--mini-edge);bottom:max(8px,env(safe-area-inset-bottom));width:auto;grid-template-columns:repeat(2,52px);gap:4px}
+#hustle.rr-mobile.driving .controls button,#hustle.rr-mobile.driving .pedals button{min-height:46px!important;height:46px;background:#152838a8;box-shadow:none;border-color:#b3c9df7a;padding:3px;font-size:11px;border-radius:5px}
+#hustle.rr-mobile.driving .controls button{font-size:18px}
+#hustle.rr-mobile.driving #hhorn{font-size:14px!important}
+#hustle.rr-mobile.driving #hbrake{background:#572b31a6;font-size:10px}
+#hustle.rr-mobile.driving #hgas{background:#214e50a6;font-size:10px}
+#hustle.rr-mobile.driving #hspeed{bottom:max(60px,calc(env(safe-area-inset-bottom) + 52px));width:72px}
+@media(min-aspect-ratio:6/5) and (min-width:700px){
+ #hustle.rr-mobile.driving #hspeed{left:50%;right:auto;transform:translateX(-50%);bottom:var(--mini-edge)}
+}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+ #hustle.driving .stats{left:var(--mini-edge);right:var(--mini-edge);top:var(--mini-edge);width:auto;max-width:none;height:35px;padding:4px 6px;align-items:center}
+ #hustle.driving .rr-routehud{top:49px;width:min(230px,calc(100% - 124px));right:auto}
+ #hustle.driving .rr-tools{top:49px;right:var(--mini-edge);left:auto;bottom:auto;width:100px}
+ #hustle.driving #hspeed,#hustle.rr-mobile.driving #hspeed{width:72px}
+ #hustle.driving #hwarnings{top:88px;max-width:min(240px,72vw);width:auto}
+ #hustle.driving #hcombo{top:114px}
+}
+@media(max-width:340px){
+ #hustle.driving .stats .stat strong{font-size:12px}
+ #hustle.driving .rr-routehud>.row{font-size:10px}
+ #hustle.rr-mobile.driving .controls{grid-template-columns:repeat(3,40px);gap:3px}
+ #hustle.rr-mobile.driving .pedals{grid-template-columns:repeat(2,46px);gap:3px}
+}
+
+/* Driving: mission prompts and achievement notifications are deferred until the end. */
+#hustle.driving .rr-routehud,#hustle.driving #rrdetail,#hustle.driving #hjourney,#hustle.driving #hgoal,#hustle.driving #htoast{display:none!important}
+#hustle.driving #hcombo{display:none!important}
+#hustle.driving #hwarnings{top:48px;max-width:min(180px,45vw);width:min(180px,45vw);gap:2px;filter:none}
+#hustle.driving #hwarnings .rrlane{min-width:0;padding:2px 3px;border-radius:3px}
+#hustle.driving #hwarnings .rrlane small{font-size:8px;line-height:1.1}
+#hustle.driving #hwarnings .rrlane b{font-size:10px;line-height:1.15;overflow-wrap:anywhere}
+#hustle.driving #hwarnings .rrlane.clear{background:#0d172270;border-color:#adbed12e}
+#hustle .rr-mission-summary{margin:8px 0 5px;padding:7px 8px;border:1px solid #40556c;border-radius:5px;background:#10202c;text-align:left}
+#hustle .rr-mission-summary .rr-mission-heading{font-size:11px;font-weight:800;color:#e5edf6;margin:0 0 4px;line-height:1.3}
+#hustle .rr-mission-summary .rr-mission-row{font-size:11px;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid #adbed12b}
+#hustle .rr-mission-summary .rr-mission-row span{min-width:0;overflow-wrap:anywhere}
+#hustle .rr-mission-summary .rr-mission-row b{color:#7bd4a8;white-space:nowrap;flex:none}
+#hustle .rr-mission-summary button{width:100%;margin-top:5px;line-height:1.2;font-size:12px}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+ #hustle.driving #hwarnings{top:49px;left:var(--mini-edge);transform:none;max-width:calc(100% - 122px);width:min(180px,calc(100% - 122px))}
+}
+
 </style>
-<div class="head"><div><div class="brand">RUST &amp; ROADS</div><div class="muted">3D ROAD TRIP · v1.4.3</div></div><div style="text-align:right"><div class="muted">Ниво</div><strong id="hlvl">1</strong><div class="bar lvlbar"><i id="hxp" style="width:0%"></i></div></div></div>
-<div class="stats"><div class="stat"><div class="muted">Пари</div><strong class="cash" id="hmoney">$100</strong><div class="muted" id="hjobs">0 доставки</div></div><div class="stat"><div class="muted">Гориво</div><strong id="hfuel">70%</strong><div class="bar"><i id="hfbar"></i></div></div><div class="stat"><div class="muted">Колата</div><strong id="hhp">100%</strong><div class="bar"><i id="hhbar" style="background:#9abd86"></i></div></div><div class="stat"><div class="muted">Пробег</div><strong id="hkm">0 km</strong><div class="muted" id="hcar">Rust 1200</div></div></div>
-<div class="scene" id="hscene"><canvas id="hcanvas" width="720" height="300" aria-label="Резервен 2D режим"></canvas><canvas id="h3d" aria-label="3D път и автомобил" hidden></canvas><div id="h3dstat" style="position:absolute;bottom:9px;left:9px;background:#17231cd9;padding:5px 8px;border-radius:6px;font-size:11px">Зареждане на 3D…</div><div id="hspeed" style="position:absolute;bottom:9px;right:9px;background:#17231ce8;padding:5px 10px;border-radius:7px;font-size:12px;font-variant-numeric:tabular-nums">0 km/h</div><div class="tag" id="hwhere">Борово · гараж</div><div class="tag right" id="hweather">☀ Ясно</div><div id="hcombo" hidden></div><div id="hhint" hidden></div><div id="hwarnings" hidden role="status" aria-label="Road hazards"></div></div>
-<div class="body"><div class="row muted"><span id="hroute">Избери доставка</span><span id="hpct">0%</span></div><div class="bar"><i id="hprogress" style="width:0%;transition:none"></i></div><div id="hmsg" aria-live="polite">Имаш $100 и стара кола. Потегли на първата си доставка!</div><div class="controls"><button id="hleft" aria-pressed="false" disabled aria-label="Лява лента">◀</button><button id="hgo" class="primary">▶ Потегли</button><button id="hright" aria-pressed="false" disabled aria-label="Дясна лента">▶</button><button id="hhorn" type="button" aria-label="Клаксон — задръж или натисни H" aria-pressed="false" title="Клаксон — задръж за продължителен звук (H)">📯</button></div><div id="hpedals" class="pedals"><button id="hbrake" type="button" aria-pressed="false">▼ BRAKE · S</button><div id="hpace" aria-live="off">CRUISE</div><button id="hgas" type="button" aria-pressed="false">▲ GAS · W</button></div><div id="hjourney" class="journey"></div><div class="rrquick"><button id="hpause" type="button">Ⅱ Pause</button><button id="hjournal" type="button">📓 Road journal</button><button id="hquality" type="button">⚙ Quality: Auto</button></div><div class="viewbar"><div style="display:flex;gap:6px"><button id="hview">🎥 Камера: отвън</button><button id="hmode">3D / 2D</button></div><span class="muted rrkeys" id="rrkeys">A/D · W/S · C · H</span></div><div class="tabs"><button data-tab="jobs" class="active">📦 Доставки</button><button data-tab="garage">🔧 Гараж</button><button data-tab="market">🚗 Автопазар</button><button data-tab="biz">🏭 Бизнес</button><button data-tab="goals">🏆 Цели</button></div><div class="rrmanage"><div class="scroll" id="hpanel"></div><div class="goal" id="hgoal"></div><div class="foot"><span class="muted" id="hsave">Локално запазване</span><div><label style="display:inline-flex;align-items:center;gap:6px;color:#c5cfbf;font-size:11px">Сила <input id="hvolume" type="range" min="0" max="100" value="65" style="width:76px;accent-color:#d5b17b" aria-label="Сила на звука"></label> <button id="hsound">🔊 Звук</button> <button id="hvibe">📳 Вибрация</button> <button id="hlang"></button> <button id="hhelp">❓ Как се играе</button> <button id="hreward" type="button">🔥 Daily rewards</button> <button id="hreset">Нова игра</button></div></div></div></div>
+<div class="head"><div><div class="brand">RUST &amp; ROADS</div><div class="muted">3D ROAD TRIP · v1.5.0</div></div><div style="text-align:right"><div class="muted">Ниво</div><strong id="hlvl">1</strong><div class="bar lvlbar"><i id="hxp" style="width:0%"></i></div></div></div>
+<div class="stats"><div class="stat"><div class="muted">Пари</div><strong class="cash" id="hmoney">$100</strong><div class="muted" id="hjobs">0 доставки</div></div><div class="stat"><div class="muted">Гориво</div><strong id="hfuel">70%</strong><div class="bar"><i id="hfbar"></i></div></div><div class="stat"><div class="muted">Колата</div><strong id="hhp">100%</strong><div class="bar"><i id="hhbar" style="background:#9abd86"></i></div></div><div class="stat"><div class="muted">Пробег</div><strong id="hkm">0 km</strong></div></div>
+<div class="scene" id="hscene"><canvas id="hcanvas" width="720" height="300" aria-label="Резервен 2D режим"></canvas><canvas id="h3d" aria-label="3D път и автомобил" hidden></canvas><div id="h3dstat" style="position:absolute;bottom:9px;left:9px;background:#17231cd9;padding:5px 8px;border-radius:6px;font-size:11px">Зареждане на 3D…</div><div id="hspeed" role="meter" aria-label="Speed (km/h)" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><div class="rr-gauge-ring" aria-hidden="true"></div><div class="rr-gauge-face"><strong id="hspeednum">0</strong><span class="rr-speed-unit">km/h</span><div id="hpace" aria-live="off">CRUISE</div><span id="hboostlabel" hidden>BOOST</span></div></div><div class="rr-vehicle"><small id="rrvehiclecaption">Current vehicle</small><strong id="hcar">Rust 1200</strong></div><div class="tag" id="hwhere">Борово · гараж</div><div class="tag right" id="hweather">☀ Ясно</div><div id="hcombo" hidden></div><div id="hhint" hidden></div><div id="hwarnings" hidden role="status" aria-label="Road hazards"></div></div>
+<div class="body"><div class="rr-routehud"><div class="row muted"><span id="hroute">Избери доставка</span><span id="hpct">0%</span><button id="rrdetail" type="button" aria-expanded="false" aria-label="Route details" title="Route details">+</button></div><div class="bar"><i id="hprogress" style="width:0%;transition:none"></i></div><div id="hmsg" aria-live="polite">Имаш $100 и стара кола. Потегли на първата си доставка!</div><div id="hjourney" class="journey"></div></div><div class="controls"><button id="hleft" aria-pressed="false" disabled aria-label="Лява лента">◀</button><button id="hgo" class="primary">▶ Потегли</button><button id="hright" aria-pressed="false" disabled aria-label="Дясна лента">▶</button><button id="hhorn" type="button" aria-label="Клаксон — задръж или натисни H" aria-pressed="false" title="Клаксон — задръж за продължителен звук (H)">📯</button></div><div id="hpedals" class="pedals"><button id="hbrake" type="button" aria-pressed="false">▼ BRAKE · S</button><button id="hgas" type="button" aria-pressed="false">▲ GAS · W</button></div><div class="rr-tools"><div class="rrquick"><button id="hpause" type="button">Ⅱ Pause</button><button id="rrgear" type="button" aria-expanded="false" aria-label="Driving settings" title="Driving settings">⚙</button><button id="hjournal" type="button">📓 Road journal</button><button id="hquality" type="button">⚙ Quality: Auto</button></div><div class="viewbar"><div style="display:flex;gap:6px"><button id="hview">🎥 Камера: отвън</button><button id="hmode">3D / 2D</button></div><span class="muted rrkeys" id="rrkeys">A/D · W/S · C · H</span></div></div><div class="tabs"><button data-tab="jobs" class="active">📦 Доставки</button><button data-tab="garage">🔧 Гараж</button><button data-tab="market">🚗 Автопазар</button><button data-tab="biz">🏭 Бизнес</button><button data-tab="goals">🏆 Цели</button></div><div class="rrmanage"><div class="scroll" id="hpanel"></div><div class="goal" id="hgoal"></div><div class="foot"><span class="muted" id="hsave">Локално запазване</span><div><label style="display:inline-flex;align-items:center;gap:6px;color:#c5cfbf;font-size:11px">Сила <input id="hvolume" type="range" min="0" max="100" value="65" style="width:76px;accent-color:#d5b17b" aria-label="Сила на звука"></label> <button id="hsound">🔊 Звук</button> <button id="hvibe">📳 Вибрация</button> <button id="hlang"></button> <button id="hhelp">❓ Как се играе</button> <button id="hreward" type="button">🔥 Daily rewards</button> <button id="hreset">Нова игра</button></div></div></div></div>
 <div id="hmodal" hidden role="dialog" aria-modal="true"></div><div id="hupd" hidden role="status">🔄 Излезе нова версия на играта <button id="hupdbtn">Обнови</button></div><div id="htoast" aria-live="polite"></div>
 </div>
 <script>
-(async()=>{await RRPortal.init();const root=document.getElementById('hustle'),$=id=>root.querySelector('#'+id),cv=$('hcanvas'),c=cv.getContext('2d'),key='rust_roads_portal_'+RRPortal.id+'_v1';RRtr(root);$('hlang').textContent=RR_LANG==='en'?'🌐 БГ':'🌐 EN';$('hlang').title=RR_LANG==='en'?'Превключи на български':'Switch to English';$('hlang').onclick=()=>{if(run||RRPortal.blocked())return;RRPortal.set('rr_lang',RR_LANG==='en'?'bg':'en');save();RRPortal.flush().finally(()=>location.reload());};
+(async()=>{await RRPortal.init();const root=document.getElementById('hustle'),$=id=>root.querySelector('#'+id),cv=$('hcanvas'),c=cv.getContext('2d'),key='rust_roads_portal_'+RRPortal.id+'_v1';RRtr(root);const rrNavLabels=RR_LANG==='bg'?['Курсове','Гараж','Коли','Бизнес','Цели']:['Routes','Garage','Cars','Business','Goals'];root.querySelectorAll('[data-tab]').forEach((el,i)=>{el.textContent=rrNavLabels[i]||el.textContent});$('rrvehiclecaption').textContent=RR_LANG==='bg'?'Текущ автомобил':'Current vehicle';$('hspeed').setAttribute('aria-label',RR_LANG==='bg'?'Скорост (km/h)':'Speed (km/h)');$('hboostlabel').textContent=RR_LANG==='bg'?'НИТРО':'BOOST';
+const detailButton=$('rrdetail'),gearButton=$('rrgear');
+detailButton.title=RR_LANG==='bg'?'Подробности за курса':'Route details';detailButton.setAttribute('aria-label',detailButton.title);
+gearButton.title=RR_LANG==='bg'?'Настройки при шофиране':'Driving settings';gearButton.setAttribute('aria-label',gearButton.title);
+function setHudPanel(btn,cls,open){root.classList.toggle(cls,open);btn.setAttribute('aria-expanded',String(open));if(btn===detailButton)btn.textContent=open?'−':'+';}
+detailButton.onclick=()=>{setHudPanel(detailButton,'rr-detail-open',!root.classList.contains('rr-detail-open'));setHudPanel(gearButton,'rr-settings-open',false);};
+gearButton.onclick=()=>{setHudPanel(gearButton,'rr-settings-open',!root.classList.contains('rr-settings-open'));setHudPanel(detailButton,'rr-detail-open',false);};
+const rrTouch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(any-pointer:coarse)').matches);root.classList.toggle('rr-mobile',rrTouch);root.classList.toggle('rr-desktop',!rrTouch);root.addEventListener('contextmenu',e=>e.preventDefault());if(rrTouch){$('hbrake').textContent=RR_LANG==='en'?'▼ BRAKE':'▼ СПИРАЧКА';$('hgas').textContent=RR_LANG==='en'?'▲ GAS':'▲ ГАЗ';$('hhorn').title=RR_LANG==='en'?'Hold to honk':'Задръж за клаксон';$('hhorn').setAttribute('aria-label',$('hhorn').title);}$('hlang').textContent=RR_LANG==='en'?'🌐 БГ':'🌐 EN';$('hlang').title=RR_LANG==='en'?'Превключи на български':'Switch to English';$('hlang').onclick=()=>{if(run||RRPortal.blocked())return;RRPortal.set('rr_lang',RR_LANG==='en'?'bg':'en');save();RRPortal.flush().finally(()=>location.reload());};
 const cars=[['Rust 1200',0,1,'#a97b47'],['Balkan Wagon',420,1.25,'#78978a'],['Dacia Nova',720,1.4,'#aaa775'],['Moskvich 412',1050,1.55,'#a35b50'],['Volga GT',1450,1.7,'#525e77'],['Rila Coupe',2100,1.85,'#d9b477'],['Alpine 1600',2900,2,'#597b9a'],['Kamen 4x4',3800,2.2,'#708657'],['Transit 90',4800,2.4,'#d5d0bb'],['Sofia Turbo',6100,2.65,'#a9473f'],['Danube GT',7800,2.9,'#7c7698'],['Vardar Rally',9800,3.2,'#c7a250'],['Balkan RS',12500,3.5,'#468b8f'],['Black Sea V8',16000,3.8,'#52565b'],['Sirocco S',20500,4.2,'#d28e4b'],['Carpathian R',26000,4.6,'#a9536e'],['Adriatic GT',34000,5,'#8aacc5'],['Midnight V12',45000,5.5,'#515167'],['Golden Falcon',60000,6,'#d3b35c'],['Roadmaster X',85000,7,'#e2d6c1'],['Forest 1600',850,1.65,'#6e8055'],['Coastal GT',1800,2.1,'#5297a1'],['Alpine Ghost',4200,2.85,'#c4b8db']];
 const routes=[[RRt("Хляб за селото"),RRt("Борово"),12,12,48,25,0],[RRt("Части за сервиза"),RRt("Камен"),26,22,100,32,3],[RRt("Планински пазар"),RRt("Рила"),48,32,175,39,8],[RRt("Товар за границата"),RRt("Видин"),75,43,285,46,15],[RRt("Експресна пратка"),RRt("София"),110,52,450,53,25],[RRt("Крайморски курс"),RRt("Бургас"),150,62,650,60,40],[RRt("Международен товар"),RRt("Солун"),230,76,1050,68,60],[RRt("Балкански експрес"),RRt("Белград"),310,90,1600,76,90]];
-const VERSION='1.4.3';
+const VERSION='1.5.0';
 const parts=[[RRt("Стар филтър"),12,'#b9bca1'],[RRt("Рядък карбуратор"),35,'#84bc92'],[RRt("Ретро радио"),80,'#8bb5df'],['Rally ECU',200,'#c29be4'],[RRt("Златен турбокомпресор"),600,'#ecc267']];
 const today=()=>new Date().toISOString().slice(0,10),week=()=>Math.floor((Date.now()+3*86400000)/604800000),newPeriod=id=>({id,jobs:0,parts:0,sales:0,perfect:0,claimed:[]});
 function fresh(){return {cash:100,fuel:70,hp:100,jobs:0,km:0,car:0,owned:[0],seen:[0],engine:0,tires:0,tank:0,parts:[0,0,0,0,0],found:0,sales:0,drivers:0,depot:0,garage:0,lot:[],soldDeals:[],marketDay:today(),businessCash:0,last:Date.now(),daily:newPeriod(today()),weekly:newPeriod(week()),ach:[],skin:'factory',skins:['factory'],sound:true,volume:65,xp:0,lvlSeen:1,stars:[0,0,0,0,0,0,0,0],starBonus:[],streak:{day:'',count:0,claimed:''},bestCombo:0,perfects:0,nitros:0,achSeen:[],vibe:true,encounters:0,logbook:[],pendingEncounters:[],checkpoint:null};}
@@ -112,7 +523,7 @@ if(!Array.isArray(s.pendingEncounters))s.pendingEncounters=[];
 if(Number.isInteger(s.route)&&s.route>0&&s.route<routes.length&&s.jobs>=routes[s.route][6])selected=s.route;
 if(needXpFix){s.xp=(s.jobs+s.sales*2)*12;s.lvlSeen=lvl();}
 accrue();if(s.businessCash>=1)$('hmsg').textContent=RRt("Добре дошъл отново! Бизнесът е събрал ")+money(s.businessCash)+'.';
-function say(t){$('hmsg').textContent=t;}function track(k,n=1){s.daily[k]=(s.daily[k]||0)+n;s.weekly[k]=(s.weekly[k]||0)+n;}let soundGraph=null,lastAudioUpdate=0;
+let rrMessageTimer=0;function say(t){$('hmsg').textContent=t;root.classList.add('rr-message-show');clearTimeout(rrMessageTimer);rrMessageTimer=setTimeout(()=>root.classList.remove('rr-message-show'),3400);}function track(k,n=1){s.daily[k]=(s.daily[k]||0)+n;s.weekly[k]=(s.weekly[k]||0)+n;}let soundGraph=null,lastAudioUpdate=0;
 function gain(v=0){const g=audio.createGain();g.gain.value=v;return g;}
 function filter(type,f,q=.7){const b=audio.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b;}
 function noiseBuffer(){const b=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),d=b.getChannelData(0);let brown=0;for(let i=0;i<d.length;i++){brown=.94*brown+.06*(Math.random()*2-1);d[i]=.55*(Math.random()*2-1)+brown*1.5;}return b;}
@@ -147,7 +558,7 @@ const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').mat
 function buzz(p){if(!s.vibe||userPause||document.hidden||RRPortal.muted())return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
 function pop(t,col='#f6e2a8',l=lane){const e=document.createElement('div');e.className='pop';e.textContent=t;e.style.color=col;e.style.left=(50+(l-1)*25)+'%';e.style.bottom='30%';$('hscene').appendChild(e);setTimeout(()=>e.remove(),1000);}
 function shake(){/* Stable camera: impacts use audio and damage text only. */}
-function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('htoast').appendChild(e);setTimeout(()=>e.remove(),3500);}
+function toast(t){if(run)return;const e=document.createElement('div');e.className='toast';e.textContent=t;$('htoast').appendChild(e);setTimeout(()=>e.remove(),3500);}
 function confetti(n=40){if(reduced())return;const cols=['#d5b17b','#b5d794','#8cc8ff','#e8644a','#f0c75e','#c29be4'];for(let i=0;i<n;i++){const e=document.createElement('div');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=cols[i%cols.length];e.style.animationDuration=(1.3+Math.random()*1.4)+'s';e.style.animationDelay=Math.random()*.35+'s';root.appendChild(e);setTimeout(()=>e.remove(),3200);}}
 function comboTag(){const e=$('hcombo');if(run&&run.combo>=2){e.hidden=false;e.textContent=RRt("КОМБО ×")+run.combo;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}else e.hidden=true;}
 function item(n,d,b,a,off=false,sel=false){return `<div class="item ${sel?'selected':''}"><div><strong>${n}</strong><div class="muted">${d}</div></div>${b?`<button data-a="${a}" ${off?'disabled':''}>${b}</button>`:''}</div>`;}const heading=t=>`<div class="subhead">${t}</div>`,color=i=>`<span class="car-icon" style="background:${cars[i][3]}"></span>`,rarity=i=>i<5?RRt("Обикновена"):i<10?RRt("Необичайна"):i<15?RRt("Рядка"):i<18?RRt("Епична"):RRt("Легендарна"),starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -167,10 +578,21 @@ function closeModal(){modal=null;const m=$('hmodal');m.hidden=true;m.innerHTML='
 let streakOffered='';function showStreak(){if(run||modal)return;checkStreak();let n=s.streak.count,pos=(n-1)%7+1,claimed=s.streak.claimed===today();streakOffered=today();$('hmodal').innerHTML='<div class="card rrhelp"><div class="helptop"><div class="mtitle">🔥 '+txt('Daily rewards','Дневни награди')+'</div><button data-a="mclose" aria-label="'+txt('Close','Затвори')+'">✕</button></div><div class="mtitle">'+txt('Day ','Ден ')+n+txt(' streak!',' поред!')+'</div><p class="muted">'+txt('Come back daily for increasing rewards up to day 7.','Влизай всеки ден — наградата расте до 7-ия ден, после започва нова седмица.')+'</p><div class="days">'+streakBase.map((b,i)=>'<div class="'+(i+1<pos||(claimed&&i+1===pos)?'done':i+1===pos?'now':'')+'">'+txt('D','Д')+(i+1)+'<br><b>'+(i+1<pos||(claimed&&i+1===pos)?'✓':money(streakVal(i+1)))+'</b></div>').join('')+'</div><div class="total">'+(claimed?'✓ '+txt('Claimed today','Взета днес'):'+'+money(streakVal()))+'</div>'+(claimed?'':'<button class="primary" data-a="streak">'+txt('Claim reward','Вземи наградата')+'</button>')+'<button data-a="mclose" style="margin-top:6px;width:100%">'+(claimed?txt('Close','Затвори'):txt('Later','По-късно'))+'</button></div>';openModal('streak');}
 function prepPlan(){let r=routes[selected],f=0,h=0;if(s.fuel<fee(r))f=Math.ceil((fee(r)-s.fuel)/35);if(s.hp<35)h=Math.ceil((70-s.hp)/40);return {f,h,cost:f*15+h*20};}
 function quickGo(){if(starting||run||RRPortal.blocked())return;if(s.jobs<routes[selected][6])selected=0;let p=prepPlan();if(p.cost>s.cash)p.h=0;if(p.f*15>s.cash){closeModal();tab='garage';render();say(RRt("Нямаш пари за гориво — продай части в Гаража или вземи пътна помощ."));return;}for(let i=0;i<p.f;i++){s.cash-=15;s.fuel=Math.min(maxFuel(),s.fuel+35);}for(let i=0;i<p.h;i++){s.cash-=20;s.hp=Math.min(100,s.hp+40);}closeModal();render();if($('hgo').disabled||s.fuel<fee(routes[selected])){tab='garage';render();say(RRt("Колата има нужда от ремонт в Гаража."));return;}start();}
+function rrFinishMissions(){
+ const ready=[];
+ for(const [label,arr,period] of [[txt('Daily','Дневна'),daily,s.daily],[txt('Weekly','Седмична'),weekly,s.weekly]]){
+   arr.forEach(([k,n,p,t],i)=>{if((period[k]||0)>=n&&!period.claimed.includes(i))ready.push({name:label+' · '+t,reward:p});});
+ }
+ achievements.forEach(([name,eligible,p],i)=>{if(!s.ach.includes(i)&&eligible())ready.push({name,reward:p});});
+ if(!ready.length)return '';
+ const visible=ready.slice(0,3),total=ready.reduce((sum,m)=>sum+m.reward,0);
+ return '<div class="rr-mission-summary"><div class="rr-mission-heading">'+txt('Completed missions & achievements','Изпълнени мисии и постижения')+'</div>'+visible.map(m=>'<div class="rr-mission-row"><span>'+m.name+'</span><b>+'+money(m.reward)+'</b></div>').join('')+(ready.length>3?'<div class="muted">'+txt('And ','И още ')+(ready.length-3)+'</div>':'')+'<button data-a="finishgoals">'+txt('View rewards','Виж наградите')+' · '+money(total)+'</button></div>';
+}
+
 function showSummary(o){let rows=[[RRt("Плащане за курса"),money(o.base)]];if(o.encounterNet)rows.push([txt('Road encounters (already applied)','Срещи по пътя (вече отчетени)'),(o.encounterNet>0?'+':'−')+money(Math.abs(o.encounterNet))]);if(o.routeB)rows.push([txt('Progress bonus','Бонус за напредък'),'+'+money(o.routeB)]);rows.push([o.contractName,o.contractB?'+'+money(o.contractB):txt('Not completed','Неизпълнен')]);if(o.weather)rows.push([RRt("Бонус за лошо време"),'+'+money(o.weather)]);if(o.combo)rows.push([RRt("Комбо ×")+o.maxCombo,'+'+money(o.combo)]);if(o.clean)rows.push([RRt("Чисто каране (+20%)"),'+'+money(o.clean)]);if(o.cashGot)rows.push([RRt("Пари по пътя"),'+'+money(o.cashGot)]);if(o.star)rows.push([RRt("Първи ★★★ на маршрута"),'+'+money(o.star)]);if(o.parts)rows.push([RRt("Намерени части"),o.parts+RRt(" бр.")]);
 let tot=o.base+o.weather+o.combo+o.clean+o.cashGot+o.star+(o.routeB||0)+(o.contractB||0),L=lvlInfo(),p=prepPlan(),word=p.f&&p.h?RRt("Зареди, ремонтирай"):p.f?RRt("Зареди"):RRt("Ремонтирай"),label=p.cost?`▶ ${word}${RRt(" и тръгни (−")}${money(p.cost)})`:RRt("▶ Следваща доставка"),hint=o.stars<3?(o.holes?RRt("За ★★★: без нито един удар и поне 70% от предметите."):RRt("За ★★★: събери поне 70% от предметите по пътя.")):RRt("Перфектен курс!");
-$('hmodal').innerHTML=`<div class="card"><div class="muted">${o.r[0]} · ${o.r[1]} · ${o.r[2]}${RRt(" km</div><div class=\"mtitle\">✓ Доставено!</div><div class=\"stars\">")}${[0,1,2].map(i=>`<span class="${i<o.stars?'on':''}" style="animation-delay:${.15+i*.22}s">★</span>`).join('')}</div>${rows.map(([a,b])=>`<div class="sumrow"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="total">+${money(tot)}</div><div class="muted">${hint}${RRt("</div><div class=\"row muted\"><span>Ниво ")}${L.l} · +${o.xp} XP</span><span>${L.x} / ${L.n}</span></div><div class="bar"><i style="width:${L.x/L.n*100}%"></i></div>${o.unlocked>0?`${RRt("<div class=\"unlock\">🔓 Нов маршрут: <b>")}${routes[o.unlocked][0]}${RRt("</b> — вече е избран!</div>")}`:''}<button class="primary" data-a="mgo">${label}</button>${s.pendingEncounters.length?'<button data-a="journal">'+txt('📓 Road discoveries','📓 Находки по пътя')+' · '+s.pendingEncounters.length+'</button>':''}<button data-a="mclose">${txt("Close","Затвори")}</button></div>`;openModal('sum');}
-function showFail(trip){$('hmodal').innerHTML=`${RRt("<div class=\"card\"><div style=\"font-size:42px\">💥</div><div class=\"mtitle\">Повреда!</div><p class=\"muted\">Колата не издържа на ударите.")}${trip.partsGot?RRt(" Намерените ")+trip.partsGot+RRt(" части остават твои."):''}${RRt(" Ремонтирай я в Гаража или вземи безплатна пътна помощ.</p><button class=\"primary\" data-a=\"mclose\">🔧 Към гаража</button></div>")}`;openModal('fail');}
+$('hmodal').innerHTML=`<div class="card"><div class="muted">${o.r[0]} · ${o.r[1]} · ${o.r[2]}${RRt(" km</div><div class=\"mtitle\">✓ Доставено!</div><div class=\"stars\">")}${[0,1,2].map(i=>`<span class="${i<o.stars?'on':''}" style="animation-delay:${.15+i*.22}s">★</span>`).join('')}</div>${rows.map(([a,b])=>`<div class="sumrow"><span>${a}</span><b>${b}</b></div>`).join('')}<div class="total">+${money(tot)}</div><div class="muted">${hint}${RRt("</div><div class=\"row muted\"><span>Ниво ")}${L.l} · +${o.xp} XP</span><span>${L.x} / ${L.n}</span></div><div class="bar"><i style="width:${L.x/L.n*100}%"></i></div>${o.unlocked>0?`${RRt("<div class=\"unlock\">🔓 Нов маршрут: <b>")}${routes[o.unlocked][0]}${RRt("</b> — вече е избран!</div>")}`:''}<button class="primary" data-a="mgo">${label}</button>${rrFinishMissions()}${s.pendingEncounters.length?'<button data-a="journal">'+txt('📓 Road discoveries','📓 Находки по пътя')+' · '+s.pendingEncounters.length+'</button>':''}<button data-a="mclose">${txt("Close","Затвори")}</button></div>`;openModal('sum');}
+function showFail(trip){$('hmodal').innerHTML=`${RRt("<div class=\"card\"><div style=\"font-size:42px\">💥</div><div class=\"mtitle\">Повреда!</div><p class=\"muted\">Колата не издържа на ударите.")}${trip.partsGot?RRt(" Намерените ")+trip.partsGot+RRt(" части остават твои."):''}${RRt(" Ремонтирай я в Гаража или вземи безплатна пътна помощ.</p><button class=\"primary\" data-a=\"mclose\">🔧 Към гаража</button></div>")}`;const recap=rrFinishMissions();if(recap)$('hmodal').querySelector('.card').insertAdjacentHTML('beforeend',recap);openModal('fail');}
 function fbInApp(){return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Viber|Line\/|TikTok|Snapchat/i.test(navigator.userAgent);}
 function copyText(t){return new Promise((ok,no)=>{let done=false;try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';document.body.appendChild(ta);ta.focus({preventScroll:true});ta.select();ta.setSelectionRange(0,t.length);done=document.execCommand('copy');ta.remove();}catch(e){}if(done)return ok();try{navigator.clipboard.writeText(t).then(ok,no);}catch(e){no();}});}
 function showHelp(){if(run||modal)return;const row=(icon,title,body)=>'<div class="how"><div class="ic">'+icon+'</div><div><b>'+title+'</b><p>'+body+'</p></div></div>';$('hmodal').innerHTML='<div class="card rrhelp"><div class="helptop"><div class="mtitle">'+txt('How to play','Как се играе')+'</div><button data-a="helpok" aria-label="'+txt('Close instructions','Затвори правилата')+'">✕</button></div><p class="muted">'+txt('You have an old car and $100. Work as a driver, earn money and build a transport company.','Имаш ръждясала кола и $100. Работи като шофьор, печели пари и стани собственик на голяма транспортна фирма.')+'</p><div class="aim">🏆 '+txt('<b>Goal:</b> collect all <b>23 cars</b> and earn ★★★ on every route.','<b>Целта:</b> събери всичките <b>23 коли</b> и вземи ★★★ на всеки маршрут.')+'</div>'+row('▶',txt('1. Drive deliveries','1. Карай доставки'),txt('Press Drive when ready. Swipe on the road or use A/D or the left/right arrows to change lanes. Hold W/↑ for gas or S/↓ to brake.','Натисни „Потегли“, когато си готов. Плъзгай с пръст или използвай A/D и стрелките за смяна на лентата. Задръж W/↑ за газ, S/↓ за спирачка.'))+row('📦',txt('2. Collect items','2. Събирай по пътя'),txt('Green rings mark parts, cash, fuel and nitro. Consecutive pickups build a combo bonus.','Зелените кръгове обозначават части, пари, гориво и нитро. Поредица без пропуск носи КОМБО и бонус.'))+row('🚧',txt('3. Avoid obstacles','3. Заобикаляй'),txt('Red markers warn of potholes, cones, barriers and cars. Impacts damage the car. At 0% condition the delivery fails. Brake to reduce damage.','Червените обозначения предупреждават за дупки, конуси, бариери и коли. Ударите повреждат автомобила. При 0% курсът пропада. Спирачката намалява щетите.'))+row('🧭',txt('4. Drive to the finish','4. Карай до финала'),txt('Drive continuously through three increasingly difficult sections. Road discoveries are saved in your journal for optional repairs, trades and rare cars after driving. Extra contracts earn +25%.','Карай без прекъсване през три все по-трудни участъка. Находките се пазят в дневника за незадължителни ремонти, размени и редки коли след курса. Договорите носят +25%.'))+row('🔧',txt('5. Upgrade','5. Надграждай'),txt('Refuel, repair, upgrade cars, restore finds and hire drivers to earn passive income.','Зареждай, ремонтирай, подобрявай и реставрирай коли. Наемай шофьори за пасивни приходи.'))+row('🎮',txt('6. Extra controls','6. Допълнително управление'),txt('Press C to switch cameras and hold H to honk. Press Esc or Space to pause. On mobile, use the on-screen buttons.','С клавиша C сменяш камерата, а със задържане на H включваш клаксона. Натисни Esc или интервал за пауза. На телефона използвай бутоните на екрана.'))+'<button class="primary" data-a="helpok">'+txt('Got it · back to garage','Разбрах · обратно в гаража')+'</button></div>';openModal('help');}
@@ -184,7 +606,7 @@ if(tab==='market'){h=`<div class="row"><button data-a="sub:market" ${sub==='mark
 if(tab==='biz'){let p=600+s.drivers*400;h+=item(RRt("Каса на фирмата"),money(s.businessCash)+' · '+rate()+RRt(" $/мин · максимум 8 часа"),RRt("Вземи"),'collect',Math.floor(s.businessCash)<1);h+=item(RRt("Шофьори · ")+s.drivers+'/20',RRt("Всеки шофьор има служебен автомобил"),s.drivers>=20?'MAX':money(p),'hire',!!run||s.drivers>=20||s.cash<p);let d=1500+s.depot*1000;h+=item(RRt("Депо · ")+s.depot+'/5',RRt("+2 $/мин за всеки шофьор"),s.depot>=5?'MAX':money(d),'depot',!!run||s.depot>=5||s.cash<d);h+=`${RRt("<div class=\"goal muted\">Фирмата работи и при затворена игра (до 8 часа). Няма реални пари в тази икономика.</div>")}`;}
 if(tab==='goals'){let claimed=s.streak.claimed===today();h+=heading(RRt("Дневна награда"));h+=item(RRt("🔥 Ден ")+s.streak.count+RRt(" поред"),claimed?RRt("Ела утре за следващата награда"):RRt("Награда ")+money(streakVal()),claimed?'✓':RRt("Вземи"),'streak',claimed);for(let [label,arr,period] of [[RRt("Дневни мисии · UTC"),daily,s.daily],[RRt("Седмични мисии · понеделник UTC"),weekly,s.weekly]]){h+=heading(label);arr.forEach(([k,n,p,t],i)=>{let done=period.claimed.includes(i),have=period[k]||0;h+=item(t,Math.min(n,have)+'/'+n+RRt(" · награда ")+money(p),done?'✓':have>=n?RRt("Вземи"):'🔒',(period===s.daily?'daily:':'weekly:')+i,done||have<n);});}h+=heading(RRt("Постижения"));achievements.forEach(([t,fn,p],i)=>{let done=s.ach.includes(i);h+=item(t,RRt("Награда ")+money(p),done?'✓':fn()?RRt("Вземи"):'🔒','ach:'+i,done||!fn());});}
 let sc=$('hpanel').scrollTop;$('hpanel').innerHTML=h;$('hpanel').scrollTop=sc;let next=cars.findIndex((v,i)=>!s.seen.includes(i));$('hgoal').innerHTML=`${RRt("<div class=\"row\"><strong>🏆 Цел: събери 23 коли</strong><span class=\"badge\">")}${s.seen.length}/23</span></div>`+(next<0?RRt("<div class=\"muted\">Пълна колекция! · ")+s.sales+RRt(" продажби · ")+s.drivers+RRt(" шофьори</div>"):`${RRt("<div class=\"row muted\" style=\"margin-top:4px\"><span>Следваща: ")}${cars[next][0]}</span><span>${money(s.cash)} / ${money(cars[next][1])}</span></div><div class="bar"><i style="width:${Math.min(100,s.cash/cars[next][1]*100)}%"></i></div>`)+`<div class="next">👉 ${nextStep()}</div>`;
-achievements.forEach((a,i)=>{if(!s.achSeen.includes(i)&&!s.ach.includes(i)&&a[1]()){s.achSeen.push(i);toast(RRt("🏆 Постижение: ")+a[0]+RRt(" — вземи наградата в Цели"));fx('rare');}});badges();}
+if(!run)achievements.forEach((a,i)=>{if(!s.achSeen.includes(i)&&!s.ach.includes(i)&&a[1]()){s.achSeen.push(i);toast(RRt("🏆 Постижение: ")+a[0]+RRt(" — вземи наградата в Цели"));fx('rare');}});badges();}
 const BAD=['hole','cone','barrier','car'],isBad=t=>BAD.includes(t);
 
 const J=window.RRJourney,txt=(en,bg)=>RR_LANG==='bg'?bg:en,prof=id=>J.profiles[id],pname=id=>prof(id)[RR_LANG==='bg'?'bg':'en'];
@@ -275,11 +697,11 @@ if(x<wall){let g=L();if(g===gap&&R()<.75)g=other(g);gap=g;for(let l=0;l<3;l++)if
 else if(x<wall+.33){let l=R()<.55?gap:L();ev.push({at,lane:l,type:bad()});if(R()<.55)ev.push({at,lane:other(l),type:good()});}
 else{let l=L();ev.push({at,lane:l,type:good()});if(R()<.35)ev.push({at,lane:other(l),type:bad()});}}
 ev.forEach(e=>{e.done=false;e.taken=false;});return ev;}
-let starting=false;async function start(){if(starting||run||RRPortal.blocked()||$('hgo').disabled||s.fuel<fee(routes[selected]))return;starting=true;await RRPortal.beforeStart();starting=false;if(run||RRPortal.blocked()||s.fuel<fee(routes[selected]))return;closeModal();let r=routes[selected];s.fuel-=fee(r);lane=visual=1;weather=Math.floor(Math.random()*4);let j=J.plan(routes.indexOf(r),s.jobs,oldDuration(r),Math.floor(Math.random()*4294967296)),events=J.prepareContinuous(j,oldDuration(r),routes.indexOf(r));
+let starting=false;async function start(){if(starting||run||RRPortal.blocked()||$('hgo').disabled||s.fuel<fee(routes[selected]))return;starting=true;await RRPortal.beforeStart();starting=false;if(run||RRPortal.blocked()||s.fuel<fee(routes[selected]))return;setHudPanel(detailButton,'rr-detail-open',false);setHudPanel(gearButton,'rr-settings-open',false);closeModal();let r=routes[selected];s.fuel-=fee(r);lane=visual=1;weather=Math.floor(Math.random()*4);let j=J.plan(routes.indexOf(r),s.jobs,oldDuration(r),Math.floor(Math.random()*4294967296)),events=J.prepareContinuous(j,oldDuration(r),routes.indexOf(r));
 j.encounters=[];j.encounterNet=0;userPause=false;run={r,j,start:performance.now(),prog:0,length:duration(r)*1000,events,goods:events.filter(e=>!isBad(e.type)).length,got:0,combo:0,maxCombo:0,holes:0,cashGot:0,partsGot:0,boostUntil:0,bonus:weather===1||weather===3?Math.round(reward(r)*.1):0};addEncounter(0,0,j.points[0]);addEncounter(1,j.points[0],j.points[1]);clearPedals();where=pname(j.profile)+' · '+r[1];$('hroute').textContent=r[0];say(RRt("Плъзни или ◀ ▶: събирай 📦 💰 ⛽ 🔵 и заобикаляй дупки, конуси, бариери и коли!"));beep(220);comboTag();updateJourneyHUD(true);$('hhint').hidden=true;$('hhint').innerHTML='';if(s.jobs<3)say(txt('Collect green rings; avoid red markers. Swipe or use A/D.','Събирай зелените кръгове и заобикаляй червените обозначения. Плъзгай или използвай A/D.'));save();render();}
 function move(d){if(run&&!run.j.waiting&&!userPause&&!document.hidden&&!RRPortal.blocked()){let next=Math.max(0,Math.min(2,lane+d));if(next!==lane){lane=next;fx('move');}}} $('hgo').onclick=()=>{if(!run&&s.hp>0&&s.fuel<fee(routes[selected])&&s.cash>=15)quickGo();else start();};
 const sceneEl=$('hscene');let sw=null;sceneEl.addEventListener('pointerdown',e=>{if(!run||sw||e.button!==0)return;sw={x:e.clientX,y:e.clientY,id:e.pointerId};try{sceneEl.setPointerCapture(e.pointerId)}catch(err){}});sceneEl.addEventListener('pointercancel',e=>{if(sw?.id===e.pointerId)sw=null;});sceneEl.addEventListener('lostpointercapture',e=>{if(sw?.id===e.pointerId)sw=null;});sceneEl.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;let dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(!run)return;if(Math.abs(dx)>24&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(Math.abs(dx)<12&&Math.abs(dy)<12){let b=sceneEl.getBoundingClientRect(),q=(e.clientX-b.left)/b.width;if(q<.4)move(-1);else if(q>.6)move(1);}});
-root.addEventListener('click',e=>{if(RRPortal.blocked())return;let t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;$('hpanel').scrollTop=0;render();return;}let b=e.target.closest('[data-a]');if(!b||b.disabled)return;let [a,x]=b.dataset.a.split(':'),i=Number(x);accrue();if(a==='sub'){sub=x;render();return;}if(a==='mclose'){closeModal();return;}if(a==='mgo'){quickGo();return;}if(a==='journal'){showJournal();return;}if(a==='streak'){claimStreak();return;}if(a==='helpok'){helpDone();return;}if(run&&!['collect','daily','weekly','ach'].includes(a))return;let cost=0,ok=true;
+root.addEventListener('click',e=>{if(RRPortal.blocked())return;let t=e.target.closest('[data-tab]');if(t){tab=t.dataset.tab;$('hpanel').scrollTop=0;render();return;}let b=e.target.closest('[data-a]');if(!b||b.disabled)return;let [a,x]=b.dataset.a.split(':'),i=Number(x);accrue();if(a==='sub'){sub=x;render();return;}if(a==='mclose'){closeModal();return;}if(a==='mgo'){quickGo();return;}if(a==='finishgoals'&&!run){closeModal();tab='goals';$('hpanel').scrollTop=0;render();return;}if(a==='journal'){showJournal();return;}if(a==='streak'){claimStreak();return;}if(a==='helpok'){helpDone();return;}if(run&&!['collect','daily','weekly','ach'].includes(a))return;let cost=0,ok=true;
 if(a==='route'){selected=i;$('hprogress').style.width='0%';$('hpct').textContent='0%';say(RRt("Избрана доставка: ")+routes[i][0]+'.');}
 else if(a==='fuel'&&s.cash>=15){s.cash-=15;s.fuel=Math.min(maxFuel(),s.fuel+35);say(RRt("Зареди гориво."));}
 else if(a==='repair'&&s.cash>=20){s.cash-=20;s.hp=Math.min(100,s.hp+40);say(RRt("Колата е ремонтирана."));}
@@ -362,10 +784,10 @@ const next=J.warnings(run),active=new Set(next.filter(Boolean));if(!active.size)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearWarnings();});
 
 function tick(t){let wall=Math.max(0,t-(lastFrame||t)),dt=Math.min(50,wall);lastFrame=t;const hold=!!run&&(run.j.waiting||userPause||document.hidden||RRPortal.blocked());RRPortal.gameplay(!!run&&!hold);if(hold){if(run.boostUntil>t-wall)run.boostUntil+=wall;run.start=t-run.prog*run.length;dt=0;}if(run&&!hold)driveControls.tick(t);const oldVisual=visual;visual+=(lane-visual)*Math.min(1,dt*.012);if(Math.abs(lane-visual)<.004)visual=lane;let boost=false;if(run&&!hold){let j=run.j;boost=t<run.boostUntil;let target=prof(j.profile).speed*J.pace(run.prog)*(pedals.brake.size?.52:pedals.gas.size?1.43:1)*(boost&&!pedals.brake.size?1.6:1);if(j.slowUntil>run.prog)target=Math.min(target,.72);j.speed+=(target-j.speed)*Math.min(1,dt*.0055);j.elapsed+=dt;const oldProg=run.prog;run.prog=Math.min(1,run.prog+dt*j.speed/run.length);run.start=t-run.prog*run.length;scroll+=dt*(1+s.engine*.13)*j.speed;$('hprogress').style.width=run.prog*100+'%';$('hpct').textContent=Math.round(run.prog*100)+'%';for(let o of run.events){if(o.done)continue;J.moving(o,run.prog);if(run.prog<o.at)continue;const u=J.clamp((o.at-oldProg)/Math.max(1e-9,run.prog-oldProg),0,1),player=oldVisual+(visual-oldVisual)*u;const contact=J.canHit(o,player,warningShown.has(o)?warningExposure.get(o)||0:0,oldProg,run.prog);o.done=true;hit(o,t,contact);if(s.hp<=0)break;}for(const e of j.encounters)if(!e.done&&e.at<=run.prog)enqueueEncounter(e);if(J.advance(j,run.prog)){say(j.stage===2?txt('Final stretch · harder traffic ahead','Последен участък · по-труден трафик'):txt('Difficulty increased · keep driving','Трудността нараства · продължавай'));save();updateJourneyHUD(true);}if(s.hp<=0||run.prog>=1)finish(t);}updateJourneyHUD();
-sceneEl.classList.toggle('boost',boost&&!!run);updateAudio(t);const three=window.RR3D;let shown=false;if(prefer3D&&three&&!three.failed){try{shown=three.frame({t,dt,scroll,lane,visual,weather,car:s.car,color:({forest:'#62784e',cream:'#d7c39b',midnight:'#42495f'}[s.skin]||cars[s.car][3]),hp:s.hp,engine:s.engine,view:cameraMode,run,boost:boost&&!!run,paused:userPause||document.hidden||RRPortal.blocked(),braking:pedals.brake.size>0,gas:pedals.gas.size>0});}catch(e){three.failed=true;console.warn('3D fallback',e);}}$('h3d').hidden=!shown;$('hcanvas').hidden=shown;$('h3dstat').textContent=shown?(cameraMode?RRt("3D · от купето"):RRt("3D · отвън")):prefer3D?(window.RR3D||window.RR3DError?RRt("2D · резервен режим"):RRt("Зареждане на 3D…")):RRt("2D · избран режим");$('hspeed').textContent=(run?Math.round((55+s.engine*8+s.car*2)*(run.j.waiting||userPause?0:run.j.speed)*Math.min(1,Math.max(0,run.prog)*10)*Math.min(1,Math.max(0,1-run.prog)*8)):0)+' km/h'+(boost&&run?' 🔥':'');const painted=shown||draw(t)===true;drawWarnings(t,dt,painted);requestAnimationFrame(tick);}
+sceneEl.classList.toggle('boost',boost&&!!run);updateAudio(t);const three=window.RR3D;let shown=false;if(prefer3D&&three&&!three.failed){try{shown=three.frame({t,dt,scroll,lane,visual,weather,car:s.car,color:({forest:'#62784e',cream:'#d7c39b',midnight:'#42495f'}[s.skin]||cars[s.car][3]),hp:s.hp,engine:s.engine,view:cameraMode,run,boost:boost&&!!run,paused:userPause||document.hidden||RRPortal.blocked(),braking:pedals.brake.size>0,gas:pedals.gas.size>0});}catch(e){three.failed=true;console.warn('3D fallback',e);}}$('h3d').hidden=!shown;$('hcanvas').hidden=shown;$('h3dstat').textContent=shown?(cameraMode?RRt("3D · от купето"):RRt("3D · отвън")):prefer3D?(window.RR3D||window.RR3DError?RRt("2D · резервен режим"):RRt("Зареждане на 3D…")):RRt("2D · избран режим");const hudSpeed=(run?Math.round((55+s.engine*8+s.car*2)*(run.j.waiting||userPause?0:run.j.speed)*Math.min(1,Math.max(0,run.prog)*10)*Math.min(1,Math.max(0,1-run.prog)*8)):0);const gauge=$('hspeed'),digit=$('hspeednum');if(digit.textContent!==String(hudSpeed)){digit.textContent=String(hudSpeed);gauge.style.setProperty('--rr-speed',(Math.min(360,Math.max(0,hudSpeed))*270/360)+'deg');gauge.setAttribute('aria-valuenow',String(hudSpeed));}const hudBoost=!!(boost&&run);$('hboostlabel').hidden=!hudBoost;gauge.classList.toggle('boosted',hudBoost);const painted=shown||draw(t)===true;drawWarnings(t,dt,painted);requestAnimationFrame(tick);}
 setInterval(()=>{accrue();let d=s.streak.day;checkStreak();if(!run&&!modal&&s.streak.claimed!==today()&&streakOffered!==today()&&!document.hidden)showStreak();save();if(!run&&tab==='biz')render();else badges();},5000);window.addEventListener('pagehide',()=>{accrue();save();});
 RRPortal.hooks({mute:()=>{if(RRPortal.muted()){clearHorn();}updateAudio(performance.now(),true);},inert:v=>{if(v)clearPedals();root.inert=v;}});window.addEventListener('keydown',e=>{if(RRPortal.blocked()){e.stopImmediatePropagation();e.preventDefault();}},true);checkStreak();const restored=restoreCheckpoint();render();save();updateJourneyHUD(true);requestAnimationFrame(tick);if(!restored){say(txt('Ready when you are. Press Drive to begin, or open How to play for instructions.','Готов си. Натисни „Потегли“, когато решиш, или отвори „Как се играе“ за инструкции.'));if(s.streak.claimed!==today()&&!document.hidden)showStreak();}
-const WHATS_NEW=txt('Continuous realistic roadside guardrails','Непрекъснати реалистични мантинели');if(s.lastVersion&&s.lastVersion!==VERSION)setTimeout(()=>toast(RRt("✨ Играта е обновена до v")+VERSION+': '+WHATS_NEW),900);s.lastVersion=VERSION;save();
+const WHATS_NEW=txt('Mission results after deliveries','Резултати от мисиите след доставките');if(s.lastVersion&&s.lastVersion!==VERSION)setTimeout(()=>toast(RRt("✨ Играта е обновена до v")+VERSION+': '+WHATS_NEW),900);s.lastVersion=VERSION;save();
 window.RR={stats:()=>{periods();return {xp:s.xp||0,level:lvl(),jobs:s.jobs||0,stars:(s.stars||[]).reduce((a,b)=>a+(b||0),0),combo:s.bestCombo||0,week:s.weekly.id,weekJobs:s.weekly.jobs||0};},key,VERSION,data:()=>JSON.stringify(s),busy:()=>!!run,modalOpen:()=>!!modal,isNew:()=>s.jobs===0&&s.owned.length<=1&&!(s.xp>0),toast,inApp:fbInApp,label:t=>{cloudLabel=t||'';$('hsave').textContent=cloudLabel||(storage?RRt("✓ Запазено на устройството"):RRt("Само текуща сесия"));},modal:h=>{$('hmodal').innerHTML='<div class="card">'+h+'</div>';openModal('cloud');return $('hmodal');},close:closeModal,level:o=>{let l=1,x=Math.max(0,(o&&o.xp)||0);while(x>=need(l)&&l<99){x-=need(l);l++;}return l;}};
 const boot=document.getElementById('rrboot');if(boot){boot.dataset.ok='1';boot.remove();}RRPortal.ready();
 })();
