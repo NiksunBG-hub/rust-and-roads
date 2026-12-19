@@ -34,3 +34,10 @@ QA: `npm test` exercises 12,800 seeded courses across all routes and engine leve
 - One continuous galvanized W-beam follows the road shoulder on mountain and coastal roads. Instanced posts and reflectors stay attached as the road scrolls; the 2D fallback draws matching continuous rails.
 - The original game rules, economy, controls, obstacles and save format are unchanged.
 - QA: 144 combinations of curve phase and travel distance validate geometric continuity, road alignment, support spacing, normals, visibility and constant draw-object count. Existing control and delivery tests still pass.
+
+## Progress persistence maintenance (web 1.5.0-save.1)
+
+- Keep the existing web and portal storage keys. Save the selected camera and flush the full state when hidden or exiting. Preserve the existing eight-hour passive business income limit.
+- Treat a player with a business, purchased upgrades, parts, cars, rewards, or other meaningful state as an existing player for cloud login; show the driver/depot/balance and car counts in the conflict selector. Do not overwrite an invalid/unread cloud save. Save a local recovery copy before loading account progress.
+- The generic portal adapter confirms successful storage writes, retries failed Bridge writes, and does not overwrite unknown SDK data following a failed read.
+- Browser tests with mock portal SDKs exercised business hire, depot expansion, claim, garage, purchases, missions, achievements, settings, immediate reload, and checkpoint restoration. Physical platform accounts and actual cloud connections must still be verified.

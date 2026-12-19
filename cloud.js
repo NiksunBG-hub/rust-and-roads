@@ -27,12 +27,12 @@ function start() {
 
   btn.hidden = false;
   btn.onclick = () => { if (!RR.busy()) (user ? showAccount() : showLogin()); };
-  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 3000); } }, board: () => showBoard('week') };
+  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 1000); } }, board: () => showBoard('week') };
   label();
   if (meta.justLoaded) { delete meta.justLoaded; writeMeta(); setTimeout(() => RR.toast(RRt("☁️ Зареден е записът от профила")), 1200); }
   if (meta.uid) sdk().catch(() => label(RRt("⚠️ Няма връзка с профила")));
   else if (!meta.invited && !RR.isNew()) setTimeout(() => later(() => { if (user || meta.uid || meta.invited) return; meta.invited = 1; writeMeta(); showLogin(true); }), 2500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && user) sync(); });
+  document.addEventListener('visibilitychange', () => { if (user) { if(document.hidden)push();else sync(); } });
   setInterval(() => { if (!document.hidden && user && !RR.busy()) sync(); }, 90000);
 
   // ---------- Firebase ----------
@@ -64,7 +64,8 @@ function start() {
     try {
       const f = await sdk(), snap = await f.fs.getDoc(ref(f));
       const cloud = snap.exists() ? snap.data() : null, local = RR.data(), ls = sig(local), first = meta.uid !== user.uid;
-      if (!cloud || typeof cloud.data !== 'string') { await upload(f, local, null); if (first) RR.toast(RRt("✓ Профилът е създаден. Влез и от другото устройство.")); return; }
+      if (cloud && !validData(cloud.data)) { label(RRt("⚠️ Профилът не се синхронизира")); return; }
+      if (!cloud) { await upload(f, local, null); if (first) RR.toast(RRt("✓ Профилът е създаден. Влез и от другото устройство.")); return; }
       if (cloud.nick && !meta.nick) { meta.nick = cloud.nick; writeMeta(); }
       const cs = sig(cloud.data);
       if (first && meta.lastUid && meta.lastUid !== user.uid) { meta.nick = cloud.nick || ''; }
@@ -96,8 +97,8 @@ function start() {
   function link(cloud, s) { meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = s; writeMeta(); label(); }
 
   function applyCloud(cloud) {
-    if (RR.busy() || RR.modalOpen()) { later(() => applyCloud(cloud)); return; }
-    try { localStorage.setItem(RR.key + '_backup', RR.data()); } catch (e) {}
+    if (RR.busy() || RR.modalOpen()) { later(() => sync()); return; }
+    try { const current=RR.data(),backupKey=RR.key+'_backup',previous=localStorage.getItem(backupKey);if(previous&&previous!==current)localStorage.setItem(backupKey+'_'+Date.now(),previous);localStorage.setItem(backupKey,current); } catch (e) { label(RRt("⚠️ Профилът не се синхронизира"));return; }
     window.RRhold = true; // играта да не пише стария запис върху новия
     try { localStorage.setItem(RR.key, cloud.data); } catch (e) { window.RRhold = false; return; }
     meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = sig(cloud.data); meta.justLoaded = 1; writeMeta();
@@ -107,7 +108,7 @@ function start() {
   function choose(cloud) {
     if (RR.busy() || RR.modalOpen()) { later(() => sync()); return; }
     let c = {}, l = {}; try { c = JSON.parse(cloud.data); l = JSON.parse(RR.data()); } catch (e) {}
-    const line = o => `${RRt("ниво ")}${RR.level(o)} · ${o.jobs || 0}${RRt(" доставки · $")}${Math.round(o.cash || 0)}`;
+    const line = o => `${RRt("ниво ")}${RR.level(o)} · ${o.jobs || 0}${RRt(" доставки · $")}${Math.round(o.cash || 0)} · ${window.RR_LANG==='bg'?'шофьори':'drivers'}: ${o.drivers||0} · ${window.RR_LANG==='bg'?'депо':'depot'}: ${o.depot||0} · ${window.RR_LANG==='bg'?'фирмена каса':'business balance'}: $${Math.floor(o.businessCash||0)} · ${window.RR_LANG==='bg'?'коли':'cars'}: ${o.owned?.length||1}`;
     const m = RR.modal(`${RRt("<div style=\"font-size:36px\">☁️</div><div class=\"mtitle\">Кой запис да остане?</div>\n      <p class=\"muted\">В профила има друг прогрес. Избери кой да продължиш. Другият се пази като резервно копие.</p>\n      <p><b>В профила:</b><br>")}${line(c)}${RRt("</p><p><b>На това устройство:</b><br>")}${line(l)}${RRt("</p>\n      <button class=\"primary\" data-c=\"cloud\">☁️ Продължи от профила</button>\n      <button data-c=\"local\">📱 Продължи от това устройство</button>")}`);
     m.querySelector('[data-c="cloud"]').onclick = () => { RR.close(); applyCloud(cloud); };
     m.querySelector('[data-c="local"]').onclick = async () => {
@@ -227,6 +228,7 @@ function start() {
   }
 }
 
+function validData(str) {try {const o=JSON.parse(str);return !!o&&Array.isArray(o.owned)&&!!o.daily&&Number.isFinite(o.cash);}catch(e){return false;}}
 function sig(str) { // отпечатък на прогреса без полетата, които се менят сами с времето
   let o; try { o = JSON.parse(str); } catch (e) { return 'x'; }
   if (!o || typeof o !== 'object') return 'x';
