@@ -23,17 +23,18 @@ if (RR && FIREBASE_CONFIG) start();
 function start() {
   const root = document.getElementById('hustle');
   const btn = root.querySelector('#hacc');
-  let fb = null, user = null, busy = false, timer = null, waiting = null;
+  let fb = null, user = null, busy = false, timer = null, waiting = null, boardAck = '', boardFlight = null;
 
   btn.hidden = false;
   btn.onclick = () => { if (!RR.busy()) (user ? showAccount() : showLogin()); };
-  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 1000); } }, board: () => showBoard('week') };
+  window.RRcloud = { changed: () => { if (user) { clearTimeout(timer); timer = setTimeout(push, 1000); } }, board: () => showBoard('all') };
   label();
   if (meta.justLoaded) { delete meta.justLoaded; writeMeta(); setTimeout(() => RR.toast(RRt("☁️ Зареден е записът от профила")), 1200); }
   if (meta.uid) sdk().catch(() => label(RRt("⚠️ Няма връзка с профила")));
   else if (!meta.invited && !RR.isNew()) setTimeout(() => later(() => { if (user || meta.uid || meta.invited) return; meta.invited = 1; writeMeta(); showLogin(true); }), 2500);
   document.addEventListener('visibilitychange', () => { if (user) { if(document.hidden)push();else sync(); } });
   setInterval(() => { if (!document.hidden && user && !RR.busy()) sync(); }, 90000);
+  window.addEventListener('online', () => { if(user && !RR.busy()) sync(); });
 
   // ---------- Firebase ----------
   function sdk() {
@@ -45,6 +46,7 @@ function start() {
       const o = { auth, fs, A: auth.getAuth(a), db: fs.getFirestore(a) };
       try { o.A.languageCode = 'bg'; } catch (e) {}
       auth.onAuthStateChanged(o.A, u => {
+        if (user?.uid !== u?.uid) boardAck = '';
         user = u;
         if (u) { label(); sync(); }
         else if (meta.uid) { meta.uid = null; writeMeta(); label(); }
@@ -79,7 +81,7 @@ function start() {
       if (cloudChanged && localChanged) { if (cs === ls) link(cloud, ls); else choose(cloud); }
       else if (cloudChanged) applyCloud(cloud);
       else if (localChanged) await upload(f, local, null);
-      else label();
+      else { label(); pushBoard(f).catch(() => {}); }
     } catch (e) { label(RRt("⚠️ Профилът не се синхронизира")); }
     finally { busy = false; }
   }
@@ -91,10 +93,10 @@ function start() {
     if (backup) doc.backup = backup;
     if (meta.nick) doc.nick = meta.nick;
     await f.fs.setDoc(ref(f), doc, { merge: true });
-    pushBoard(f).catch(() => {});
     meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = updated; meta.sig = sig(data); writeMeta(); label();
+    pushBoard(f).catch(() => {});
   }
-  function link(cloud, s) { meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = s; writeMeta(); label(); }
+  function link(cloud, s) { meta.uid = user.uid; meta.lastUid = user.uid; meta.syncedAt = cloud.updated; meta.sig = s; writeMeta(); label(); sdk().then(pushBoard).catch(() => {}); }
 
   function applyCloud(cloud) {
     if (RR.busy() || RR.modalOpen()) { later(() => sync()); return; }
@@ -156,11 +158,23 @@ function start() {
 
   // ---------- класация ----------
   const curWeek = () => Math.floor((Date.now() + 3 * 86400000) / 604800000);
-  async function pushBoard(f) {
-    if (!user || !meta.nick) return;
-    const s = RR.stats(), w = curWeek(), d = { nick: meta.nick, xp: s.xp, level: s.level, jobs: s.jobs, stars: s.stars, combo: s.combo, wk: w, updated: Date.now() };
-    d['w' + w] = s.week === w ? s.weekJobs : 0;
-    await f.fs.setDoc(f.fs.doc(f.db, 'leaderboard', user.uid), d);
+  async function pushBoard(f, force = false) {
+    // Never submit an unsynchronized save belonging to a different account.
+    if (!user || !meta.nick || meta.uid !== user.uid || meta.sig !== sig(RR.data())) return;
+    const uid = user.uid, s = RR.stats(), w = curWeek();
+    const d = { nick: meta.nick, xp: Math.max(0, Math.floor(Number(s.xp)||0)), level: s.level, jobs: s.jobs, stars: s.stars, combo: s.combo, wk: w, updated: Date.now() };
+    d['w' + w] = s.week === w ? Math.max(0, Math.floor(Number(s.weekJobs)||0)) : 0;
+    const fingerprint = JSON.stringify([uid,d.nick,d.xp,d.level,d.jobs,d.stars,d.combo,w,d['w'+w]]);
+    if (!force && boardAck === fingerprint) return;
+    if (boardFlight) { await boardFlight.catch(() => {}); if (user?.uid !== uid) return; return pushBoard(f,force); }
+    const doc = f.fs.doc(f.db, 'leaderboard', uid);
+    boardFlight = f.fs.runTransaction(f.db, async tx => {
+      const snap = await tx.get(doc);
+      if (user?.uid !== uid || meta.uid !== uid) throw Error('Account changed');
+      tx.set(doc, mergeBoardRecord(snap.exists()?snap.data():{},d),{merge:true});
+    });
+    try { await boardFlight; if(user?.uid===uid) boardAck=fingerprint; }
+    finally { boardFlight=null; }
   }
   async function showBoard(mode) {
     const field = mode === 'week' ? 'w' + curWeek() : 'xp';
@@ -181,12 +195,13 @@ function start() {
       if (!document.body.contains(box)) return;
       const rows = []; let mine = null, i = 0;
       snap.docs.forEach(d => { const v = d.data(); if (mode === 'week' && !(v[field] > 0)) return; i++; if (user && d.id === user.uid) mine = i;
-        const val = mode === 'week' ? (v[field] === 1 && window.RR_LANG === 'en' ? '1 delivery' : `${v[field]}${RRt(" доставки")}`) : `${RRt("ниво ")}${v.level || 1} · ${v.jobs || 0}${RRt(" доставки")}`;
+        const val = mode === 'week' ? (v[field] === 1 && window.RR_LANG === 'en' ? '1 delivery' : `${v[field]}${RRt(" доставки")}`) : `${Number(v.xp||0).toLocaleString()} XP · ${RRt("ниво ")}${v.level || 1}`;
         rows.push(`<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;${user && d.id === user.uid ? 'background:#3a4a31;font-weight:800' : i % 2 ? 'background:#ffffff08' : ''}"><span>${i <= 3 ? ['🥇', '🥈', '🥉'][i - 1] : i + '.'} ${esc(String(v.nick || RRt("Играч")).slice(0, 16))}</span><span class="muted" style="white-space:nowrap">${val}</span></div>`); });
       box.innerHTML = rows.length ? rows.join('') : `<p class="muted" style="text-align:center">${mode === 'week' ? RRt("Тази седмица още няма доставки. Бъди първи!") : RRt("Още няма играчи. Бъди първи!")}</p>`;
       me.innerHTML = '';
       if (user && meta.nick && !mine) {
-        const s = RR.stats(), my = mode === 'week' ? (s.week === curWeek() ? s.weekJobs : 0) : s.xp;
+        const own = await f.fs.getDoc(f.fs.doc(f.db, 'leaderboard', user.uid));
+        const my = own.exists() ? Math.max(0, Number(own.data()[field])||0) : 0;
         if (mode === 'week' && !my) me.innerHTML = `${RRt("<p class=\"muted\" style=\"margin-top:8px\">Направи доставка тази седмица, за да се появиш.</p>")}`;
         else { let place = ''; try { const c = await f.fs.getCount(f.fs.query(col, f.fs.where(field, '>', my))); place = '№' + (c.data().count + 1); } catch (e) {} me.innerHTML = `${RRt("<p style=\"margin-top:8px\">Ти: <b>")}${place || RRt("извън първите 30")}</b></p>`; }
       }
@@ -203,8 +218,9 @@ function start() {
     m.querySelector('[data-c="ok"]').onclick = async () => {
       const v = m.querySelector('#hnick').value.replace(/[<>"&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16), note = m.querySelector('#hnicknote');
       if (v.length < 2) { note.textContent = RRt("Поне 2 букви 🙂"); return; }
+      if (!user || meta.uid !== user.uid || meta.sig !== sig(RR.data())) { note.textContent=RRt("Профилът не се синхронизира"); sync(); return; }
       meta.nick = v; writeMeta(); note.textContent = RRt("Записване…");
-      try { const f = await sdk(); await pushBoard(f); await f.fs.setDoc(ref(f), { nick: meta.nick }, { merge: true }); showBoard(mode); }
+      try { const f = await sdk(); await pushBoard(f,true); await f.fs.setDoc(ref(f), { nick: meta.nick }, { merge: true }); showBoard(mode); }
       catch (e) { note.textContent = RRt("Не стана. Провери интернета и опитай пак."); }
     };
   }
@@ -240,3 +256,14 @@ function sig(str) { // отпечатък на прогреса без поле�
 function readMeta() { try { return JSON.parse(localStorage.getItem(META_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function writeMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) {} }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// The identical UID always retains the maximum achieved XP and the best count
+// within each weekly bucket, even if a stale device reconnects later.
+function mergeBoardRecord(old, incoming) {
+  const number = v => Number.isSafeInteger(Math.floor(Number(v))) ? Math.max(0,Math.floor(Number(v))) : 0;
+  const patch = { nick: incoming.nick, updated: Math.max(number(old.updated),number(incoming.updated)), xp: Math.max(number(old.xp),number(incoming.xp)), wk: Math.max(number(old.wk),number(incoming.wk)) };
+  for (const k of ['level','jobs','stars','combo']) patch[k] = Math.max(number(old[k]),number(incoming[k]));
+  const bucket = 'w'+incoming.wk;
+  patch[bucket] = Math.max(number(old[bucket]),number(incoming[bucket]));
+  return patch;
+}
